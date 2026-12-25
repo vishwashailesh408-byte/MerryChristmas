@@ -15,13 +15,14 @@ const VIDEO_COUNT = 10;
 
 const MADAM_PHOTO = "./images/madam.jpg";
 
+// Add your actual photo paths here.
+// You currently have 5 examples. Add the remaining 55.
 const photoPaths = [
     "./images/1.JPG",
     "./images/2.JPG",
     "./images/first-date.jpg",
     "./images/photo4.jpg",
-    "./images/photo5.jpg",
-    // Add remaining photo paths up to photo 60
+    "./images/photo5.jpg"
 ];
 
 const videoPaths = [
@@ -66,6 +67,7 @@ let crystalStartTime = 0;
 let loveMessageShown = false;
 
 let resizeHandler = null;
+let giftOpening = false;
 
 /* =====================================================
    COMMON HELPERS
@@ -77,12 +79,14 @@ function getElement(id) {
 
 function showElement(element) {
     if (element) {
+        element.classList.remove("hidden");
         element.style.display = "block";
     }
 }
 
 function hideElement(element) {
     if (element) {
+        element.classList.add("hidden");
         element.style.display = "none";
     }
 }
@@ -92,6 +96,7 @@ function hideElement(element) {
 ===================================================== */
 
 function goTo(pageNumber) {
+
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
@@ -122,6 +127,7 @@ function goTo(pageNumber) {
 ===================================================== */
 
 function restart() {
+
     stopCrystalAnimation();
 
     selectedGifts = [];
@@ -131,6 +137,7 @@ function restart() {
     crystalAnimationStarted = false;
     photoLoaded = false;
     loveMessageShown = false;
+    giftOpening = false;
 
     crystalParticles = [];
     backgroundParticles = [];
@@ -148,7 +155,7 @@ function restart() {
     const giftContinue = getElement("giftContinue");
 
     if (selectionCount) {
-        selectionCount.textContent = "0";
+        selectionCount.textContent = "0 / 2 gifts selected";
     }
 
     if (confirmButton) {
@@ -158,16 +165,12 @@ function restart() {
     hideElement(giftResult);
     hideElement(giftContinue);
 
-    document.querySelectorAll(".gift-card").forEach(card => {
+    // Reset gift choices
+    document.querySelectorAll(".choice-card").forEach(card => {
         card.classList.remove("selected");
     });
 
-    const loveReveal = getElement("loveReveal");
-
-    if (loveReveal) {
-        loveReveal.classList.remove("show");
-    }
-
+    // Reset gift box
     const giftBox = getElement("giftBox");
 
     if (giftBox) {
@@ -177,15 +180,29 @@ function restart() {
     const giftMessage = getElement("giftMessage");
 
     if (giftMessage) {
-        giftMessage.style.display = "none";
         giftMessage.classList.remove("show");
+        hideElement(giftMessage);
+    }
+
+    const giftNext = getElement("giftNext");
+
+    if (giftNext) {
+        giftNext.classList.remove("show");
+        hideElement(giftNext);
+    }
+
+    // Reset final love message
+    const loveReveal = getElement("loveReveal");
+
+    if (loveReveal) {
+        loveReveal.classList.remove("show");
     }
 
     closeViewer();
 
-    document.querySelectorAll(".floating-love, .small-heart").forEach(el => {
-        el.remove();
-    });
+    document.querySelectorAll(
+        ".floating-love, .small-heart"
+    ).forEach(el => el.remove());
 
     document.body.style.overflow = "";
 
@@ -193,24 +210,47 @@ function restart() {
 }
 
 /* =====================================================
-   GIFT REVEAL
+   GIFT REVEAL - FIXED
 ===================================================== */
 
 function openGift() {
+
     const giftBox = getElement("giftBox");
     const giftMessage = getElement("giftMessage");
+    const giftNext = getElement("giftNext");
 
-    if (giftBox) {
-        giftBox.classList.add("opened");
+    if (!giftBox || !giftMessage || !giftNext) {
+        console.error(
+            "Gift elements missing. Check giftBox, giftMessage and giftNext IDs."
+        );
+        return;
     }
 
+    // Prevent multiple clicks
+    if (giftOpening || giftBox.classList.contains("opened")) {
+        return;
+    }
+
+    giftOpening = true;
+
+    // Start gift animation
+    giftBox.classList.add("opened");
+
+    // Reveal message and Continue button
     setTimeout(() => {
-        if (giftMessage) {
-            giftMessage.style.display = "block";
-            giftMessage.classList.add("show");
-        }
+
+        giftMessage.classList.remove("hidden");
+        giftMessage.style.display = "block";
+        giftMessage.classList.add("show");
 
         createSmallHearts(12);
+
+        // Show the next page button
+        giftNext.classList.remove("hidden");
+        giftNext.style.display = "inline-block";
+
+        giftOpening = false;
+
     }, 700);
 }
 
@@ -219,6 +259,7 @@ function openGift() {
 ===================================================== */
 
 function selectGift(card) {
+
     if (!card) return;
 
     const giftName = card.dataset.gift;
@@ -231,12 +272,15 @@ function selectGift(card) {
     const isSelected = card.classList.contains("selected");
 
     if (isSelected) {
+
         card.classList.remove("selected");
 
         selectedGifts = selectedGifts.filter(
             gift => gift !== giftName
         );
+
     } else {
+
         if (selectedGifts.length >= selectedGiftLimit) {
             alert("You can choose only two gifts ❤️");
             return;
@@ -249,12 +293,18 @@ function selectGift(card) {
     updateGiftSelection();
 }
 
+/* =====================================================
+   UPDATE GIFT SELECTION
+===================================================== */
+
 function updateGiftSelection() {
+
     const selectionCount = getElement("selectionCount");
     const confirmButton = getElement("confirmGifts");
 
     if (selectionCount) {
-        selectionCount.textContent = selectedGifts.length;
+        selectionCount.textContent =
+            `${selectedGifts.length} / 2 gifts selected`;
     }
 
     if (confirmButton) {
@@ -263,7 +313,12 @@ function updateGiftSelection() {
     }
 }
 
+/* =====================================================
+   CONFIRM TWO GIFTS
+===================================================== */
+
 function confirmGifts() {
+
     if (selectedGifts.length !== selectedGiftLimit) {
         alert("Please select exactly two gifts ❤️");
         return;
@@ -273,13 +328,14 @@ function confirmGifts() {
     const giftContinue = getElement("giftContinue");
 
     if (giftResult) {
+
         giftResult.innerHTML = `
             <h2>Your Two Special Gifts ❤️</h2>
             <p>${selectedGifts.map(escapeHTML).join(" ❤️ ")}</p>
             <p>You deserve all the happiness in this world!</p>
         `;
 
-        giftResult.style.display = "block";
+        showElement(giftResult);
     }
 
     showElement(giftContinue);
@@ -287,7 +343,12 @@ function confirmGifts() {
     createSmallHearts(20);
 }
 
+/* =====================================================
+   HTML ESCAPE
+===================================================== */
+
 function escapeHTML(value) {
+
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -302,7 +363,9 @@ function escapeHTML(value) {
 ===================================================== */
 
 function openMemories() {
+
     buildMemories();
+
     goTo(9);
 }
 
@@ -311,6 +374,7 @@ function openMemories() {
 ===================================================== */
 
 function buildMemories() {
+
     const gallery = getElement("galleryGrid");
 
     if (!gallery) {
@@ -328,6 +392,7 @@ function buildMemories() {
     /* ---------------- PHOTOS ---------------- */
 
     photoPaths.forEach((src, index) => {
+
         const mediaIndex = mediaItems.length;
 
         mediaItems.push({
@@ -347,6 +412,7 @@ function buildMemories() {
         image.loading = "lazy";
 
         image.onerror = function () {
+
             item.classList.add("missing-photo");
 
             item.innerHTML = `
@@ -376,6 +442,7 @@ function buildMemories() {
     /* ---------------- VIDEOS ---------------- */
 
     videoPaths.forEach((src, index) => {
+
         const mediaIndex = mediaItems.length;
 
         mediaItems.push({
@@ -385,6 +452,7 @@ function buildMemories() {
         });
 
         const item = document.createElement("div");
+
         item.className = "gallery-item video-item";
         item.dataset.index = mediaIndex;
 
@@ -412,7 +480,10 @@ function buildMemories() {
 ===================================================== */
 
 function openMedia(index) {
+
     if (!mediaItems.length) return;
+
+    if (index < 0 || index >= mediaItems.length) return;
 
     currentMediaIndex = index;
 
@@ -421,12 +492,18 @@ function openMedia(index) {
     if (!viewer) return;
 
     viewer.classList.add("open");
+
     document.body.style.overflow = "hidden";
 
     showCurrentMedia();
 }
 
+/* =====================================================
+   SHOW CURRENT MEDIA
+===================================================== */
+
 function showCurrentMedia() {
+
     const viewerContent = getElement("viewerContent");
     const viewerCounter = getElement("viewerCounter");
 
@@ -437,13 +514,16 @@ function showCurrentMedia() {
     viewerContent.innerHTML = "";
 
     if (media.type === "photo") {
+
         const image = document.createElement("img");
 
         image.src = media.src;
         image.alt = `Memory ${media.number}`;
 
         viewerContent.appendChild(image);
+
     } else {
+
         const video = document.createElement("video");
 
         video.src = media.src;
@@ -464,7 +544,12 @@ function showCurrentMedia() {
     }
 }
 
+/* =====================================================
+   CHANGE MEDIA
+===================================================== */
+
 function changeMedia(direction) {
+
     if (!mediaItems.length) return;
 
     currentMediaIndex += direction;
@@ -480,7 +565,12 @@ function changeMedia(direction) {
     showCurrentMedia();
 }
 
+/* =====================================================
+   CLOSE VIEWER
+===================================================== */
+
 function closeViewer() {
+
     const viewer = getElement("viewer");
     const viewerContent = getElement("viewerContent");
 
@@ -489,6 +579,7 @@ function closeViewer() {
     }
 
     if (viewerContent) {
+
         const video = viewerContent.querySelector("video");
 
         if (video) {
@@ -516,6 +607,7 @@ function openCrystalPage() {
 ===================================================== */
 
 function startCrystal() {
+
     if (crystalAnimationStarted) return;
 
     canvas = getElement("crystalCanvas");
@@ -530,8 +622,11 @@ function startCrystal() {
     if (!ctx) return;
 
     crystalAnimationStarted = true;
+
     photoLoaded = false;
     loveMessageShown = false;
+
+    crystalParticles = [];
 
     crystalStartTime = performance.now();
 
@@ -540,13 +635,16 @@ function startCrystal() {
     madamImage = new Image();
 
     madamImage.onload = function () {
+
         if (!crystalAnimationStarted) return;
 
         photoLoaded = true;
+
         createCrystalParticles();
     };
 
     madamImage.onerror = function () {
+
         console.error(
             "Madam's photo could not be loaded:",
             MADAM_PHOTO
@@ -559,7 +657,8 @@ function startCrystal() {
 
     window.addEventListener("resize", resizeHandler);
 
-    crystalAnimationFrame = requestAnimationFrame(animateCrystal);
+    crystalAnimationFrame =
+        requestAnimationFrame(animateCrystal);
 }
 
 /* =====================================================
@@ -567,13 +666,21 @@ function startCrystal() {
 ===================================================== */
 
 function stopCrystalAnimation() {
+
     if (crystalAnimationFrame !== null) {
+
         cancelAnimationFrame(crystalAnimationFrame);
+
         crystalAnimationFrame = null;
     }
 
     if (resizeHandler) {
-        window.removeEventListener("resize", resizeHandler);
+
+        window.removeEventListener(
+            "resize",
+            resizeHandler
+        );
+
         resizeHandler = null;
     }
 
@@ -585,9 +692,13 @@ function stopCrystalAnimation() {
 ===================================================== */
 
 function resizeCrystalCanvas() {
+
     if (!canvas || !ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
 
     canvasWidth = window.innerWidth;
     canvasHeight = window.innerHeight;
@@ -612,11 +723,13 @@ function resizeCrystalCanvas() {
 ===================================================== */
 
 function createCrystalParticles() {
+
     if (!photoLoaded || !madamImage || !canvas) return;
 
     crystalParticles = [];
 
     const sampleCanvas = document.createElement("canvas");
+
     const sampleCtx = sampleCanvas.getContext("2d");
 
     if (!sampleCtx) return;
@@ -651,14 +764,19 @@ function createCrystalParticles() {
     );
 
     const offsetX =
-        canvasWidth / 2 - (imageWidth * scale) / 2;
+        canvasWidth / 2 -
+        (imageWidth * scale) / 2;
 
     const offsetY =
-        canvasHeight / 2 - (imageHeight * scale) / 2;
+        canvasHeight / 2 -
+        (imageHeight * scale) / 2;
 
     for (let y = 0; y < imageHeight; y += 2) {
+
         for (let x = 0; x < imageWidth; x += 2) {
-            const pixelIndex = (y * imageWidth + x) * 4;
+
+            const pixelIndex =
+                (y * imageWidth + x) * 4;
 
             const red = pixels[pixelIndex];
             const green = pixels[pixelIndex + 1];
@@ -671,6 +789,7 @@ function createCrystalParticles() {
             const targetY = offsetY + y * scale;
 
             crystalParticles.push({
+
                 x: canvasWidth / 2 +
                     (Math.random() - 0.5) * canvasWidth,
 
@@ -698,6 +817,7 @@ function createCrystalParticles() {
 ===================================================== */
 
 function createBackgroundParticles() {
+
     backgroundParticles = [];
 
     const amount = Math.min(
@@ -708,8 +828,11 @@ function createBackgroundParticles() {
     );
 
     for (let i = 0; i < amount; i++) {
+
         backgroundParticles.push({
+
             x: Math.random() * canvasWidth,
+
             y: Math.random() * canvasHeight,
 
             size: Math.random() * 2 + 0.5,
@@ -728,11 +851,15 @@ function createBackgroundParticles() {
 ===================================================== */
 
 function drawBackgroundParticles(time) {
+
     backgroundParticles.forEach(particle => {
+
         particle.y -= particle.speed;
 
         if (particle.y < 0) {
+
             particle.y = canvasHeight;
+
             particle.x = Math.random() * canvasWidth;
         }
 
@@ -767,13 +894,18 @@ function drawBackgroundParticles(time) {
 ===================================================== */
 
 function drawCrystalParticles(time) {
+
     const elapsed = time - crystalStartTime;
 
-    const progress = Math.min(elapsed / 4500, 1);
+    const progress = Math.min(
+        elapsed / 4500,
+        1
+    );
 
     const ease = 1 - Math.pow(1 - progress, 3);
 
     crystalParticles.forEach(particle => {
+
         particle.x +=
             (particle.targetX - particle.x) *
             particle.speed * ease;
@@ -819,13 +951,22 @@ function drawCrystalParticles(time) {
 ===================================================== */
 
 function drawCrystalOutline(time) {
+
     const centerX = canvasWidth / 2;
     const centerY = canvasHeight / 2;
 
-    const width = Math.min(canvasWidth * 0.52, 260);
-    const height = Math.min(canvasHeight * 0.75, 370);
+    const width = Math.min(
+        canvasWidth * 0.52,
+        260
+    );
 
-    const pulse = 1 + Math.sin(time * 0.002) * 0.025;
+    const height = Math.min(
+        canvasHeight * 0.75,
+        370
+    );
+
+    const pulse =
+        1 + Math.sin(time * 0.002) * 0.025;
 
     const halfWidth = width * pulse / 2;
     const halfHeight = height * pulse / 2;
@@ -877,9 +1018,11 @@ function drawCrystalOutline(time) {
 ===================================================== */
 
 function drawPhotoSparkles(time) {
+
     const count = 25;
 
     for (let i = 0; i < count; i++) {
+
         const angle =
             (i / count) * Math.PI * 2 +
             time * 0.0003;
@@ -902,7 +1045,13 @@ function drawPhotoSparkles(time) {
 
         ctx.beginPath();
 
-        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+        ctx.arc(
+            x,
+            y,
+            1.5,
+            0,
+            Math.PI * 2
+        );
 
         ctx.fillStyle =
             `rgba(255, 225, 250, ${opacity})`;
@@ -916,6 +1065,7 @@ function drawPhotoSparkles(time) {
 ===================================================== */
 
 function animateCrystal(time) {
+
     if (!crystalAnimationStarted || !ctx) return;
 
     ctx.clearRect(
@@ -930,7 +1080,9 @@ function animateCrystal(time) {
     drawCrystalOutline(time);
 
     if (photoLoaded) {
+
         drawCrystalParticles(time);
+
         drawPhotoSparkles(time);
     }
 
@@ -943,6 +1095,7 @@ function animateCrystal(time) {
 ===================================================== */
 
 function revealCrystalLove() {
+
     if (loveMessageShown) return;
 
     loveMessageShown = true;
@@ -961,7 +1114,9 @@ function revealCrystalLove() {
 ===================================================== */
 
 function createFloatingLove(amount) {
+
     for (let i = 0; i < amount; i++) {
+
         const heart = document.createElement("div");
 
         heart.className = "floating-love";
@@ -999,10 +1154,13 @@ function createFloatingLove(amount) {
 ===================================================== */
 
 function createSmallHearts(amount) {
+
     for (let i = 0; i < amount; i++) {
+
         const heart = document.createElement("div");
 
         heart.className = "small-heart";
+
         heart.textContent = "❤️";
 
         heart.style.left =
@@ -1024,6 +1182,7 @@ function createSmallHearts(amount) {
 ===================================================== */
 
 function createSnow() {
+
     const snowLayer = getElement("snowLayer");
 
     if (!snowLayer) return;
@@ -1033,9 +1192,11 @@ function createSnow() {
     snowLayer.dataset.created = "true";
 
     for (let i = 0; i < 45; i++) {
+
         const snowflake = document.createElement("div");
 
         snowflake.className = "snowflake";
+
         snowflake.textContent = "❄";
 
         snowflake.style.left =
@@ -1062,6 +1223,7 @@ function createSnow() {
 ===================================================== */
 
 document.addEventListener("keydown", event => {
+
     const viewer = getElement("viewer");
 
     if (!viewer || !viewer.classList.contains("open")) {
@@ -1086,6 +1248,7 @@ document.addEventListener("keydown", event => {
 ===================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+
     createSnow();
 
     console.log(
