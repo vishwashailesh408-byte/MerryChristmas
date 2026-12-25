@@ -744,14 +744,39 @@ function createCrystalParticles() {
 
     if (!sampleCtx) return;
 
-    const imageWidth = 180;
-    const imageHeight = 260;
+    const aspectRatio = canvasWidth / canvasHeight;
+    const longestSide = 480;
+    const imageWidth = Math.round(
+        aspectRatio >= 1 ? longestSide : longestSide * aspectRatio
+    );
+    const imageHeight = Math.round(
+        aspectRatio >= 1 ? longestSide / aspectRatio : longestSide
+    );
 
     sampleCanvas.width = imageWidth;
     sampleCanvas.height = imageHeight;
 
+    const sourceAspectRatio =
+        madamImage.naturalWidth / madamImage.naturalHeight;
+    let sourceX = 0;
+    let sourceY = 0;
+    let sourceWidth = madamImage.naturalWidth;
+    let sourceHeight = madamImage.naturalHeight;
+
+    if (sourceAspectRatio > aspectRatio) {
+        sourceWidth = sourceHeight * aspectRatio;
+        sourceX = (madamImage.naturalWidth - sourceWidth) / 2;
+    } else {
+        sourceHeight = sourceWidth / aspectRatio;
+        sourceY = (madamImage.naturalHeight - sourceHeight) / 2;
+    }
+
     sampleCtx.drawImage(
         madamImage,
+        sourceX,
+        sourceY,
+        sourceWidth,
+        sourceHeight,
         0,
         0,
         imageWidth,
@@ -767,19 +792,9 @@ function createCrystalParticles() {
 
     const pixels = imageData.data;
 
-    const scale = Math.min(
-        canvasWidth / (imageWidth * 2.2),
-        canvasHeight / (imageHeight * 2.2),
-        1.8
-    );
-
-    const offsetX =
-        canvasWidth / 2 -
-        (imageWidth * scale) / 2;
-
-    const offsetY =
-        canvasHeight / 2 -
-        (imageHeight * scale) / 2;
+    const scaleX = canvasWidth / imageWidth;
+    const scaleY = canvasHeight / imageHeight;
+    const particleScale = Math.min(scaleX, scaleY);
 
     for (let y = 0; y < imageHeight; y += 2) {
 
@@ -795,8 +810,8 @@ function createCrystalParticles() {
 
             if (alpha < 100) continue;
 
-            const targetX = offsetX + x * scale;
-            const targetY = offsetY + y * scale;
+            const targetX = x * scaleX;
+            const targetY = y * scaleY;
 
             crystalParticles.push({
 
@@ -814,7 +829,7 @@ function createCrystalParticles() {
                 blue,
                 alpha,
 
-                size: Math.random() * 1.5 + 0.8,
+                size: (Math.random() * 0.7 + 0.55) * particleScale,
 
                 speed: Math.random() * 0.035 + 0.015
             });
