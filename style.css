@@ -620,10 +620,11 @@ main {
     inset: 0;
     width: 100%;
     height: 100vh;
-    height: 100svh;
-    min-height: 100vh;
+    height: 100dvh;
+    min-height: 0;
     padding: 0 !important;
     overflow: hidden;
+    animation: none;
     background:
             radial-gradient(ellipse at 50% 45%, #401342 0%, #17091f 48%, #05030b 100%);
     z-index: 10;
@@ -659,7 +660,10 @@ main {
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 5vh 18px 3vh;
+    padding:
+        max(16px, env(safe-area-inset-top))
+        18px
+        max(16px, env(safe-area-inset-bottom));
     pointer-events: none;
 }
 
@@ -674,11 +678,12 @@ main {
 
 .crystal-heading {
     position: absolute;
-    top: 10%;
+    top: clamp(58px, 9dvh, 85px);
     width: 100%;
     padding: 0 12px;
     font-family: 'Great Vibes', cursive;
-    font-size: clamp(38px, 7vw, 65px);
+    font-size: clamp(32px, 7vw, 65px);
+    line-height: 1.05;
     font-weight: 400;
     color: #ffd8f0;
     text-align: center;
@@ -712,10 +717,10 @@ main {
 
 .love-reveal {
     position: absolute;
-    bottom: 7%;
+    bottom: max(68px, 10dvh);
     left: 0;
     width: 100%;
-    padding: 0 18px;
+    padding: 0 clamp(12px, 4vw, 24px);
     text-align: center;
     opacity: 0;
     visibility: hidden;
@@ -773,14 +778,14 @@ main {
 
 .love-reveal .forever-text {
     color: #f7d58a;
-    font-size: 25px;
+    font-size: clamp(19px, 6vw, 25px);
     margin-top: 10px;
 }
 
 .replay-btn {
     position: absolute;
-    bottom: 1%;
-    right: 10px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
     margin: 0;
     padding: 9px 15px;
     font-size: 11px;
@@ -871,25 +876,34 @@ main {
     .next-arrow { right: 5px; }
 
     .crystal-content {
-        padding-top: 4vh;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
     }
 
     .crystal-heading {
-        top: 9%;
-        font-size: 42px;
+        top: clamp(54px, 8dvh, 72px);
+        font-size: clamp(32px, 10vw, 42px);
     }
 
     .love-reveal {
-        bottom: 8%;
+        bottom: max(64px, 10dvh);
     }
 
     .love-reveal h2 {
         letter-spacing: 3px;
     }
 
+    .love-reveal .huge-heart {
+        font-size: 48px;
+    }
+
+    .love-reveal p {
+        font-size: clamp(16px, 4.5vw, 19px);
+    }
+
     .replay-btn {
-        bottom: 1%;
-        right: 5px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        right: max(5px, env(safe-area-inset-right));
     }
 }
 
@@ -929,6 +943,36 @@ main {
     .secondary-btn {
         padding: 13px 22px;
         font-size: 13px;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .crystal-heading {
+        top: 38px;
+        font-size: clamp(30px, 5vw, 42px);
+    }
+
+    .love-reveal {
+        bottom: max(44px, 12dvh);
+    }
+
+    .love-reveal h2 {
+        font-size: clamp(34px, 5vw, 44px);
+    }
+
+    .love-reveal .huge-heart {
+        font-size: 38px;
+        margin: 0;
+    }
+
+    .love-reveal p {
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    .love-reveal .forever-text {
+        font-size: 18px;
+        margin-top: 3px;
     }
 }
 

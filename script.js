@@ -753,6 +753,7 @@ function startCrystal() {
     resizeHandler = resizeCrystalCanvas;
 
     window.addEventListener("resize", resizeHandler);
+    window.visualViewport?.addEventListener("resize", resizeHandler);
 
     crystalAnimationFrame =
         requestAnimationFrame(animateCrystal);
@@ -777,6 +778,10 @@ function stopCrystalAnimation() {
             "resize",
             resizeHandler
         );
+        window.visualViewport?.removeEventListener(
+            "resize",
+            resizeHandler
+        );
 
         resizeHandler = null;
     }
@@ -797,14 +802,12 @@ function resizeCrystalCanvas() {
         2
     );
 
-    canvasWidth = window.innerWidth;
-    canvasHeight = window.innerHeight;
+    const bounds = canvas.getBoundingClientRect();
+    canvasWidth = bounds.width;
+    canvasHeight = bounds.height;
 
     canvas.width = Math.floor(canvasWidth * dpr);
     canvas.height = Math.floor(canvasHeight * dpr);
-
-    canvas.style.width = `${canvasWidth}px`;
-    canvas.style.height = `${canvasHeight}px`;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -1059,73 +1062,6 @@ function drawCrystalParticles(time) {
 }
 
 /* =====================================================
-   CRYSTAL OUTLINE AND FACETS
-===================================================== */
-
-function drawCrystalOutline(time) {
-
-    const centerX = canvasWidth / 2;
-    const centerY = canvasHeight / 2;
-
-    const width = Math.min(
-        canvasWidth * 0.52,
-        260
-    );
-
-    const height = Math.min(
-        canvasHeight * 0.75,
-        370
-    );
-
-    const pulse =
-        1 + Math.sin(time * 0.002) * 0.025;
-
-    const halfWidth = width * pulse / 2;
-    const halfHeight = height * pulse / 2;
-
-    ctx.save();
-
-    ctx.translate(centerX, centerY);
-
-    ctx.beginPath();
-
-    ctx.moveTo(0, -halfHeight);
-    ctx.lineTo(halfWidth, -halfHeight * 0.55);
-    ctx.lineTo(halfWidth * 0.75, halfHeight * 0.75);
-    ctx.lineTo(0, halfHeight);
-    ctx.lineTo(-halfWidth * 0.75, halfHeight * 0.75);
-    ctx.lineTo(-halfWidth, -halfHeight * 0.55);
-
-    ctx.closePath();
-
-    ctx.strokeStyle = "rgba(255, 215, 245, 0.65)";
-    ctx.lineWidth = 2;
-
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = "#ffb4dc";
-
-    ctx.stroke();
-
-    ctx.beginPath();
-
-    ctx.moveTo(0, -halfHeight);
-    ctx.lineTo(0, halfHeight);
-
-    ctx.moveTo(-halfWidth, -halfHeight * 0.55);
-    ctx.lineTo(halfWidth, -halfHeight * 0.55);
-
-    ctx.moveTo(-halfWidth * 0.75, halfHeight * 0.75);
-    ctx.lineTo(halfWidth * 0.75, halfHeight * 0.75);
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-    ctx.lineWidth = 1;
-
-    ctx.stroke();
-
-    ctx.restore();
-}
-
-/* =====================================================
    PHOTO SPARKLES
 ===================================================== */
 
@@ -1188,8 +1124,6 @@ function animateCrystal(time) {
     );
 
     drawBackgroundParticles(time);
-
-    drawCrystalOutline(time);
 
     if (photoLoaded) {
 
