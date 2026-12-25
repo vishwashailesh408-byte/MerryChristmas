@@ -223,7 +223,7 @@ function buildMemories() {
 
     const img = document.createElement('img');
 
-    img.src = "./images/1.JPG";
+    img.src = "./images/1.JPG","./images/2.JPG","./images/3.JPG","./images/4.JPG","./images/5.JPG","./images/6.JPG";
     img.alt = `Our memory ${i}`;
     img.loading = 'lazy';
 
