@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#170914">
+  <title>For My Madam Jii ❤️</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="snow-layer" id="snowLayer"></div>
+<div class="background-glow"></div>
+
+<main>
+
+  <!-- PAGE 1: WELCOME -->
+  <section class="page active" id="page1">
+    <div class="content">
+      <div class="small-label">A LITTLE SURPRISE FOR SOMEONE SPECIAL</div>
+      <div class="heart-icon">❤️</div>
+      <h1 class="script-title">Welcome, My Love</h1>
+      <p class="subtitle">A little world made with all my love, just for you.</p>
+      <p class="romantic-line">Every beautiful story has a favourite person. Mine is you. ❤️</p>
+      <button class="primary-btn" onclick="goTo(2)">Enter My Little World ✨</button>
+    </div>
+  </section>
+
+  <!-- PAGE 2: MERRY CHRISTMAS -->
+  <section class="page" id="page2">
+    <div class="content">
+      <div class="christmas-tree">🎄</div>
+      <div class="small-label">A SPECIAL WISH FOR YOU</div>
+      <h1 class="script-title">Merry Christmas</h1>
+      <h2 class="gold-title">My Madam Jii ❤️</h2>
+      <p class="message">
+        May your life always be filled with happiness, beautiful moments,
+        endless smiles and all the love your heart deserves.
+      </p>
+      <p class="romantic-line">You are one of the most beautiful gifts life has given me. 🎁</p>
+      <button class="primary-btn" onclick="goTo(3)">Continue ❤️</button>
+    </div>
+  </section>
+
+  <!-- PAGE 3: GIFT REVEAL -->
+  <section class="page" id="page3">
+    <div class="content">
+      <div class="small-label">SOMETHING IS WAITING FOR YOU</div>
+      <h1 class="script-title">A Little Gift</h1>
+      <p class="subtitle">Tap the gift box and open your surprise!</p>
+
+      <button class="gift-box" id="giftBox" onclick="openGift()" aria-label="Open gift">
+        <span class="gift-emoji">🎁</span>
+        <span class="gift-sparkle">✨</span>
+      </button>
+
+      <p class="gift-message hidden" id="giftMessage">
+        The best gift is not something wrapped in a box.
+        It is having you in my life. ❤️
+      </p>
+
+      <button class="primary-btn hidden" id="giftNext" onclick="goTo(4)">Open Your Letter 💌</button>
+    </div>
+  </section>
+
+  <!-- PAGE 4: ROMANTIC LETTER -->
+  <section class="page" id="page4">
+    <div class="content">
+      <div class="small-label">SOME WORDS FROM MY HEART</div>
+      <h1 class="script-title">A Letter For You</h1>
+
+      <div class="letter-card">
+        <p class="letter-greeting">My Dearest Madam Jii, ❤️</p>
+
+        <p>
+          I don't know how to explain how special you are to me.
+          But I know that having you in my life makes ordinary days feel beautiful.
+        </p>
+
+        <p>
+          Your smile makes me happy, your presence gives me peace,
+          and every little moment with you becomes a memory I want to keep forever.
+        </p>
+
+        <p>
+          I don't promise that every day will be perfect,
+          but I promise that I will always try to make you smile,
+          stand beside you and choose you again and again.
+        </p>
+
+        <p>
+          Thank you for being you. I am so lucky to have you.
+        </p>
+
+        <p class="letter-sign">
+          Forever yours,<br>
+          With all my love ❤️
+        </p>
+      </div>
+
+      <button class="primary-btn" onclick="goTo(5)">A Flower For You 🌹</button>
+    </div>
+  </section>
+
+  <!-- PAGE 5: FLOWERS -->
+  <section class="page" id="page5">
+    <div class="content">
+      <div class="small-label">BECAUSE YOU DESERVE BEAUTY</div>
+      <h1 class="script-title">Flowers For My Love</h1>
+
+      <div class="flower-bouquet">
+        <span>🌹</span><span>🌷</span><span>🌹</span>
+        <span>💐</span><span>🌹</span><span>🌷</span>
+      </div>
+
+      <p class="message">
+        If I could give you one thing in life,
+        I would give you the ability to see yourself through my eyes.
+        Then you would understand how special and beautiful you are.
+      </p>
+
+      <p class="romantic-line">A thousand flowers for my favourite person. 🌹</p>
+      <button class="primary-btn" onclick="goTo(6)">One More Surprise 🎁</button>
+    </div>
+  </section>
+
+  <!-- PAGE 6: CHOOSE TWO GIFTS -->
+  <section class="page" id="page6">
+    <div class="content wide-content">
+      <div class="small-label">YOUR WISH IS MY COMMAND</div>
+      <h1 class="script-title">Choose Your Two Gifts</h1>
+      <p class="subtitle">Pick any two gifts. Both are waiting for you!</p>
+
+      <div class="gift-grid">
+        <button class="choice-card" data-gift="A warm hug 🤗" onclick="selectGift(this)">
+          <span>🤗</span><strong>A Warm Hug</strong>
+        </button>
+
+        <button class="choice-card" data-gift="Unlimited kisses 💋" onclick="selectGift(this)">
+          <span>💋</span><strong>Unlimited Kisses</strong>
+        </button>
+
+        <button class="choice-card" data-gift="A romantic date 🌹" onclick="selectGift(this)">
+          <span>🌹</span><strong>Romantic Date</strong>
+        </button>
+
+        <button class="choice-card" data-gift="A lifetime of happiness ❤️" onclick="selectGift(this)">
+          <span>❤️</span><strong>Lifetime Happiness</strong>
+        </button>
+
+        <button class="choice-card" data-gift="A surprise outing 🚗" onclick="selectGift(this)">
+          <span>🚗</span><strong>Surprise Outing</strong>
+        </button>
+
+        <button class="choice-card" data-gift="Forever together 🫶" onclick="selectGift(this)">
+          <span>🫶</span><strong>Forever Together</strong>
+        </button>
+      </div>
+
+      <p class="selection-count" id="selectionCount">0 / 2 gifts selected</p>
+
+      <button class="primary-btn" id="confirmGifts" onclick="confirmGifts()" disabled>
+        Confirm My Gifts ❤️
+      </button>
+
+      <p class="gift-result hidden" id="giftResult"></p>
+
+      <button class="secondary-btn hidden" id="giftContinue" onclick="goTo(7)">
+        Continue to Our Promise ❤️
+      </button>
+    </div>
+  </section>
+
+  <!-- PAGE 7: 2027 PROMISE -->
+  <section class="page" id="page7">
+    <div class="content">
+      <div class="small-label">A NEW YEAR, A NEW CHAPTER</div>
+      <div class="year-heart">2027 ❤️</div>
+      <h1 class="script-title">Let's Walk Together</h1>
+
+      <div class="promise-card">
+        <p>My love, another beautiful year is waiting for us.</p>
+
+        <p>
+          I don't know what every day of 2027 will bring,
+          but I know one thing — I want to face it with you.
+        </p>
+
+        <p>
+          Let's make more memories, laugh over silly things,
+          support each other's dreams, celebrate every little success
+          and hold each other's hands through every difficult moment.
+        </p>
+
+        <p>
+          I promise to keep choosing us, to keep growing with you
+          and to make every effort to keep that beautiful smile on your face.
+        </p>
+
+        <p class="promise-highlight">
+          New year, new memories, same us — always together. ❤️
+        </p>
+      </div>
+
+      <button class="primary-btn" onclick="goTo(8)">Let's Remember Us ✨</button>
+    </div>
+  </section>
+
+  <!-- PAGE 8: MEMORIES INTRODUCTION -->
+  <section class="page" id="page8">
+    <div class="content">
+      <div class="small-label">OUR LITTLE WORLD</div>
+      <h1 class="script-title">Our Beautiful Journey</h1>
+      <div class="memory-emoji">📸 ❤️ 🎥</div>
+
+      <p class="message">
+        Every picture has a story.
+        Every video holds a moment.
+        And every memory reminds me how beautiful this journey is with you.
+      </p>
+
+      <p class="romantic-line">Let's travel back through our 2026 memories. ❤️</p>
+      <button class="primary-btn" onclick="openMemories()">Relive Our Memories ✨</button>
+    </div>
+  </section>
+
+  <!-- PAGE 9: MEMORIES GALLERY -->
+  <section class="page" id="page9">
+    <div class="content wide-content">
+      <div class="small-label">EVERY MOMENT MATTERS</div>
+      <h1 class="script-title">Our 2026 Memories</h1>
+      <p class="subtitle">60 photos, 10 videos and countless reasons to smile. ❤️</p>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+
+      <p class="gallery-note">Every memory is a little piece of my heart. ❤️</p>
+
+      <button class="primary-btn" onclick="goTo(10)">
+        Continue to One Last Surprise 💎
+      </button>
+    </div>
+  </section>
+
+  <!-- PAGE 10: FINAL SURPRISE -->
+  <section class="page" id="page10">
+    <div class="content">
+      <div class="small-label">BEFORE YOU GO...</div>
+      <div class="last-surprise-icon">💎</div>
+      <h1 class="script-title">One Last Surprise</h1>
+
+      <p class="message">
+        My love, I saved something special for the very end.
+        It comes straight from my heart, and it is only for you.
+      </p>
+
+      <p class="romantic-line">Are you ready, my Madam Jii? ❤️</p>
+
+      <button class="primary-btn diamond-btn" onclick="openCrystalPage()">
+        One Last Surprise 💎
+      </button>
+    </div>
+  </section>
+
+  <!-- PAGE 11: FULL-SCREEN PARTICLE PORTRAIT -->
+  <section class="page crystal-page" id="page11">
+
+    <canvas id="crystalCanvas"></canvas>
+    <div class="crystal-vignette"></div>
+
+    <div class="crystal-content">
+
+      <div class="crystal-top-text">MADE WITH ALL MY LOVE ❤️</div>
+
+      <h1 class="crystal-heading">My Beautiful Madam Jii</h1>
+
+      <div class="love-reveal" id="loveReveal">
+        <h2>I LOVE YOU</h2>
+        <div class="huge-heart">❤️</div>
+        <p>Today, tomorrow and every beautiful tomorrow after that.</p>
+        <p class="forever-text">Forever yours, Madam Jii. 💎</p>
+      </div>
+
+      <button class="secondary-btn replay-btn" onclick="restart()">
+        Experience Again ↻
+      </button>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- PHOTO / VIDEO VIEWER -->
+<div class="viewer" id="viewer">
+
+  <button class="viewer-close" onclick="closeViewer()" aria-label="Close">×</button>
+
+  <button class="viewer-arrow prev-arrow" onclick="changeMedia(-1)" aria-label="Previous">
+    ❮
+  </button>
+
+  <div class="viewer-content" id="viewerContent"></div>
+
+  <button class="viewer-arrow next-arrow" onclick="changeMedia(1)" aria-label="Next">
+    ❯
+  </button>
+
+  <p class="viewer-counter" id="viewerCounter"></p>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
