@@ -20,9 +20,24 @@ const MADAM_PHOTO = "./images/madam.jpg";
 const photoPaths = [
     "./images/1.JPG",
     "./images/2.JPG",
-    "./images/first-date.jpg",
-    "./images/photo4.jpg",
-    "./images/photo5.jpg"
+    "./images/3.JPG",
+    "./images/4.JPG",
+    "./images/6.JPG",
+   "./images/7.JPG",
+   "./images/8.JPG",
+   "./images/9.JPG",
+   "./images/10.JPG",
+   "./images/11.JPG",
+   "./images/12.JPG",
+   "./images/13.heic",
+   "./images/14.JPG",
+   "./images/15.JPG",
+   "./images/16.JPG",
+   "./images/17.JPG",
+   "./images/18.JPG",
+   "./images/19.JPG",
+   "./images/20.JPG",
+   "./images/21.JPG"
 ];
 
 const videoPaths = [
