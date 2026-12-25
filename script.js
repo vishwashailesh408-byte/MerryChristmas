@@ -41,16 +41,18 @@ const photoPaths = [
 ];
 
 const videoPaths = [
-    "./videos/video1.mp4",
-    "./videos/video2.mp4",
-    "./videos/video3.mp4",
-    "./videos/video4.mp4",
-    "./videos/video5.mp4",
-    "./videos/video6.mp4",
-    "./videos/video7.mp4",
-    "./videos/video8.mp4",
-    "./videos/video9.mp4",
-    "./videos/video10.mp4"
+    "./videos/1.MP4",
+    "./videos/4.MP4",
+    "./videos/6.MP4",
+    "./videos/8.MP4",
+    "./videos/11.MP4",
+    "./videos/12.MP4",
+    "./videos/13.MP4",
+    "./videos/15.MP4",
+    "./videos/16.MP4",
+    "./videos/18.MP4",
+   "./videos/19.MP4",
+   "./videos/20.MP4"
 ];
 
 /* =====================================================
