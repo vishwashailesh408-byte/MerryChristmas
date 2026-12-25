@@ -68,6 +68,7 @@ let loveMessageShown = false;
 
 let resizeHandler = null;
 let giftOpening = false;
+let typingSequence = 0;
 
 /* =====================================================
    COMMON HELPERS
@@ -97,6 +98,8 @@ function hideElement(element) {
 
 function goTo(pageNumber) {
 
+    typingSequence++;
+
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
@@ -110,6 +113,10 @@ function goTo(pageNumber) {
 
     targetPage.classList.add("active");
 
+    if (pageNumber === 4 || pageNumber === 7) {
+        typePageCopy(targetPage);
+    }
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -120,6 +127,55 @@ function goTo(pageNumber) {
             startCrystal();
         });
     }
+}
+
+function typePageCopy(page) {
+
+    const elements = [...page.querySelectorAll(".typing-copy")];
+
+    if (!elements.length) return;
+
+    const sequence = ++typingSequence;
+    const copy = elements.map(element => {
+        const text = element.dataset.fullText
+            || element.textContent.replace(/\s+/g, " ").trim();
+
+        element.dataset.fullText = text;
+        element.setAttribute("aria-label", text);
+        element.textContent = "";
+
+        return { element, text };
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        copy.forEach(({ element, text }) => {
+            element.textContent = text;
+        });
+        return;
+    }
+
+    let elementIndex = 0;
+    let characterIndex = 0;
+
+    function typeNext() {
+
+        if (sequence !== typingSequence || elementIndex >= copy.length) return;
+
+        const current = copy[elementIndex];
+        characterIndex = Math.min(characterIndex + 2, current.text.length);
+        current.element.textContent = current.text.slice(0, characterIndex);
+
+        if (characterIndex === current.text.length) {
+            elementIndex++;
+            characterIndex = 0;
+        }
+
+        if (elementIndex < copy.length) {
+            window.setTimeout(typeNext, 18);
+        }
+    }
+
+    typeNext();
 }
 
 /* =====================================================
@@ -153,6 +209,7 @@ function restart() {
     const confirmButton = getElement("confirmGifts");
     const giftResult = getElement("giftResult");
     const giftContinue = getElement("giftContinue");
+    const giftFeedback = getElement("giftFeedback");
 
     if (selectionCount) {
         selectionCount.textContent = "0 / 2 gifts selected";
@@ -164,6 +221,7 @@ function restart() {
 
     hideElement(giftResult);
     hideElement(giftContinue);
+    hideElement(giftFeedback);
 
     // Reset gift choices
     document.querySelectorAll(".choice-card").forEach(card => {
@@ -292,7 +350,7 @@ function selectGift(card) {
     } else {
 
         if (selectedGifts.length >= selectedGiftLimit) {
-            alert("You can choose only two gifts ❤️");
+            showGiftFeedback("You can choose only two gifts ❤️");
             return;
         }
 
@@ -312,6 +370,8 @@ function updateGiftSelection() {
     const selectionCount = getElement("selectionCount");
     const confirmButton = getElement("confirmGifts");
 
+    hideElement(getElement("giftFeedback"));
+
     if (selectionCount) {
         selectionCount.textContent =
             `${selectedGifts.length} / 2 gifts selected`;
@@ -330,7 +390,7 @@ function updateGiftSelection() {
 function confirmGifts() {
 
     if (selectedGifts.length !== selectedGiftLimit) {
-        alert("Please select exactly two gifts ❤️");
+        showGiftFeedback("Please select exactly two gifts ❤️");
         return;
     }
 
@@ -351,6 +411,16 @@ function confirmGifts() {
     showElement(giftContinue);
 
     createSmallHearts(20);
+}
+
+function showGiftFeedback(message) {
+
+    const feedback = getElement("giftFeedback");
+
+    if (!feedback) return;
+
+    feedback.textContent = message;
+    showElement(feedback);
 }
 
 /* =====================================================

@@ -309,6 +309,7 @@ main {
 .letter-card,
 .promise-card {
     text-align: left;
+    width: 100%;
     max-width: 680px;
     margin: 25px auto;
     padding: clamp(24px, 5vw, 42px);
@@ -357,18 +358,24 @@ main {
 
 .gift-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
     margin: 30px auto;
 }
 
 .choice-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
     border: 1px solid #f7c2d545;
     border-radius: 18px;
     background: #ffffff0a;
     color: var(--white);
     min-height: 135px;
-    padding: 18px 10px;
+    padding: 18px 12px;
     cursor: pointer;
     transition: .25s ease;
 }
@@ -400,6 +407,18 @@ main {
     margin: 18px;
 }
 
+.gift-feedback {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    padding: 10px 16px;
+    border: 1px solid #ffb4cc70;
+    border-radius: 14px;
+    color: var(--pink);
+    background: #ffffff0a;
+    line-height: 1.5;
+}
+
 .gift-result {
     font-family: 'Cormorant Garamond', serif;
     font-size: 22px;
@@ -418,8 +437,12 @@ main {
     text-shadow: 0 0 30px #f7d58a50;
 }
 
-.promise-card {
+.promise-card .promise-highlight {
     text-align: center;
+}
+
+.typing-copy {
+    min-height: 1em;
 }
 
 .promise-highlight {
@@ -809,6 +832,21 @@ main {
         min-height: 120px;
     }
 
+    .letter-card,
+    .promise-card {
+        padding: 22px 20px;
+        font-size: 18px;
+        line-height: 1.7;
+    }
+
+    .letter-greeting {
+        font-size: 23px;
+    }
+
+    .promise-highlight {
+        font-size: 22px;
+    }
+
     .gallery-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
@@ -856,6 +894,33 @@ main {
 }
 
 @media (max-width: 380px) {
+    .page {
+        padding: 30px 12px;
+    }
+
+    .gift-grid {
+        gap: 8px;
+    }
+
+    .choice-card {
+        min-height: 112px;
+        padding: 14px 8px;
+    }
+
+    .choice-card span {
+        font-size: 32px;
+    }
+
+    .choice-card strong {
+        font-size: 11px;
+    }
+
+    .letter-card,
+    .promise-card {
+        padding: 19px 16px;
+        font-size: 17px;
+    }
+
     .gallery-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
