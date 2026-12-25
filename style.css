@@ -249,9 +249,23 @@ main {
     transform: scale(1.15) rotate(-5deg);
 }
 
+.gift-box.opened {
+    cursor: default;
+}
+
 .gift-emoji {
     display: block;
     animation: giftFloat 2s ease-in-out infinite;
+}
+
+.gift-box.opened .gift-emoji {
+    animation: giftReveal .7s ease-out both;
+}
+
+@keyframes giftReveal {
+    35% { transform: scale(.85) rotate(-12deg); }
+    70% { transform: scale(1.25) rotate(10deg); }
+    100% { transform: scale(1.1); }
 }
 
 @keyframes giftFloat {
@@ -272,6 +286,22 @@ main {
     font-size: 25px;
     color: var(--gold);
     line-height: 1.6;
+}
+
+.small-heart {
+    position: fixed;
+    bottom: -24px;
+    z-index: 25;
+    pointer-events: none;
+    font-size: 18px;
+    animation: smallHeartFloat 5s ease-out forwards;
+}
+
+@keyframes smallHeartFloat {
+    to {
+        opacity: 0;
+        transform: translateY(-100vh);
+    }
 }
 
 /* LETTER */

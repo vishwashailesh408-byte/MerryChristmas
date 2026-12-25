@@ -175,6 +175,11 @@ function restart() {
 
     if (giftBox) {
         giftBox.classList.remove("opened");
+        giftBox.setAttribute("aria-label", "Open gift");
+        const giftEmoji = giftBox.querySelector(".gift-emoji");
+        if (giftEmoji) {
+            giftEmoji.textContent = "🎁";
+        }
     }
 
     const giftMessage = getElement("giftMessage");
@@ -235,6 +240,11 @@ function openGift() {
 
     // Start gift animation
     giftBox.classList.add("opened");
+    giftBox.setAttribute("aria-label", "Gift opened");
+    const giftEmoji = giftBox.querySelector(".gift-emoji");
+    if (giftEmoji) {
+        giftEmoji.textContent = "🎉";
+    }
 
     // Reveal message and Continue button
     setTimeout(() => {
@@ -243,13 +253,13 @@ function openGift() {
         giftMessage.style.display = "block";
         giftMessage.classList.add("show");
 
-        createSmallHearts(12);
-
-        // Show the next page button
+        // Keep the main action independent of decorative effects.
         giftNext.classList.remove("hidden");
         giftNext.style.display = "inline-block";
 
         giftOpening = false;
+
+        createSmallHearts(12);
 
     }, 700);
 }
