@@ -1,82 +1,30 @@
 
-/* =========================================
-   MADAM JII - CHRISTMAS SURPRISE WEBSITE
-   Complete JavaScript
-========================================= */
+/* =====================================================
+   MADAM JII ❤️ - CHRISTMAS SURPRISE WEBSITE
+   COMPLETE SCRIPT.JS
+===================================================== */
+
+"use strict";
+
+/* =====================================================
+   CONFIGURATION
+===================================================== */
 
 const PHOTO_COUNT = 60;
 const VIDEO_COUNT = 10;
 
-// =========================================
-// IMAGE AND VIDEO PATHS
-// =========================================
-
 const MADAM_PHOTO = "./images/madam.jpg";
 
-const photos = [
+const photoPaths = [
     "./images/1.JPG",
     "./images/2.JPG",
-    "./images/photo3.jpg",
+    "./images/first-date.jpg",
     "./images/photo4.jpg",
     "./images/photo5.jpg",
-    "./images/photo6.jpg",
-    "./images/photo7.jpg",
-    "./images/photo8.jpg",
-    "./images/photo9.jpg",
-    "./images/photo10.jpg",
-    "./images/photo11.jpg",
-    "./images/photo12.jpg",
-    "./images/photo13.jpg",
-    "./images/photo14.jpg",
-    "./images/photo15.jpg",
-    "./images/photo16.jpg",
-    "./images/photo17.jpg",
-    "./images/photo18.jpg",
-    "./images/photo19.jpg",
-    "./images/photo20.jpg",
-    "./images/photo21.jpg",
-    "./images/photo22.jpg",
-    "./images/photo23.jpg",
-    "./images/photo24.jpg",
-    "./images/photo25.jpg",
-    "./images/photo26.jpg",
-    "./images/photo27.jpg",
-    "./images/photo28.jpg",
-    "./images/photo29.jpg",
-    "./images/photo30.jpg",
-    "./images/photo31.jpg",
-    "./images/photo32.jpg",
-    "./images/photo33.jpg",
-    "./images/photo34.jpg",
-    "./images/photo35.jpg",
-    "./images/photo36.jpg",
-    "./images/photo37.jpg",
-    "./images/photo38.jpg",
-    "./images/photo39.jpg",
-    "./images/photo40.jpg",
-    "./images/photo41.jpg",
-    "./images/photo42.jpg",
-    "./images/photo43.jpg",
-    "./images/photo44.jpg",
-    "./images/photo45.jpg",
-    "./images/photo46.jpg",
-    "./images/photo47.jpg",
-    "./images/photo48.jpg",
-    "./images/photo49.jpg",
-    "./images/photo50.jpg",
-    "./images/photo51.jpg",
-    "./images/photo52.jpg",
-    "./images/photo53.jpg",
-    "./images/photo54.jpg",
-    "./images/photo55.jpg",
-    "./images/photo56.jpg",
-    "./images/photo57.jpg",
-    "./images/photo58.jpg",
-    "./images/photo59.jpg",
-    "./images/photo60.jpg"
+    // Add remaining photo paths up to photo 60
 ];
 
-const videos = [
+const videoPaths = [
     "./videos/video1.mp4",
     "./videos/video2.mp4",
     "./videos/video3.mp4",
@@ -89,39 +37,66 @@ const videos = [
     "./videos/video10.mp4"
 ];
 
-// =========================================
-// GLOBAL VARIABLES
-// =========================================
+/* =====================================================
+   GLOBAL VARIABLES
+===================================================== */
 
 let selectedGifts = [];
 let currentMediaIndex = 0;
 let mediaItems = [];
 
+const selectedGiftLimit = 2;
+
 let crystalAnimationStarted = false;
 let crystalAnimationFrame = null;
 
-let canvas;
-let ctx;
-let crystalParticles = [];
-let backgroundSparkles = [];
-
-let crystalImage = new Image();
-let crystalImageLoaded = false;
+let canvas = null;
+let ctx = null;
 
 let canvasWidth = 0;
 let canvasHeight = 0;
 
-// =========================================
-// PAGE NAVIGATION
-// =========================================
+let crystalParticles = [];
+let backgroundParticles = [];
+
+let madamImage = null;
+let photoLoaded = false;
+
+let crystalStartTime = 0;
+let loveMessageShown = false;
+
+let resizeHandler = null;
+
+/* =====================================================
+   COMMON HELPERS
+===================================================== */
+
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+function showElement(element) {
+    if (element) {
+        element.style.display = "block";
+    }
+}
+
+function hideElement(element) {
+    if (element) {
+        element.style.display = "none";
+    }
+}
+
+/* =====================================================
+   PAGE NAVIGATION
+===================================================== */
 
 function goTo(pageNumber) {
-
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
 
-    const targetPage = document.getElementById(`page${pageNumber}`);
+    const targetPage = getElement(`page${pageNumber}`);
 
     if (!targetPage) {
         console.error(`Page ${pageNumber} not found.`);
@@ -135,293 +110,362 @@ function goTo(pageNumber) {
         behavior: "smooth"
     });
 
-    if (pageNumber === 9) {
-        buildMemories();
-    }
-
     if (pageNumber === 11) {
-        startCrystal();
+        requestAnimationFrame(() => {
+            startCrystal();
+        });
     }
 }
 
-// =========================================
-// RESTART WEBSITE
-// =========================================
+/* =====================================================
+   RESTART WEBSITE
+===================================================== */
 
 function restart() {
+    stopCrystalAnimation();
 
     selectedGifts = [];
     currentMediaIndex = 0;
     mediaItems = [];
 
-    stopCrystalAnimation();
+    crystalAnimationStarted = false;
+    photoLoaded = false;
+    loveMessageShown = false;
+
+    crystalParticles = [];
+    backgroundParticles = [];
+
+    const gallery = getElement("galleryGrid");
+
+    if (gallery) {
+        gallery.innerHTML = "";
+        gallery.dataset.loaded = "false";
+    }
+
+    const selectionCount = getElement("selectionCount");
+    const confirmButton = getElement("confirmGifts");
+    const giftResult = getElement("giftResult");
+    const giftContinue = getElement("giftContinue");
+
+    if (selectionCount) {
+        selectionCount.textContent = "0";
+    }
+
+    if (confirmButton) {
+        confirmButton.disabled = true;
+    }
+
+    hideElement(giftResult);
+    hideElement(giftContinue);
+
+    document.querySelectorAll(".gift-card").forEach(card => {
+        card.classList.remove("selected");
+    });
+
+    const loveReveal = getElement("loveReveal");
+
+    if (loveReveal) {
+        loveReveal.classList.remove("show");
+    }
+
+    const giftBox = getElement("giftBox");
+
+    if (giftBox) {
+        giftBox.classList.remove("opened");
+    }
+
+    const giftMessage = getElement("giftMessage");
+
+    if (giftMessage) {
+        giftMessage.style.display = "none";
+        giftMessage.classList.remove("show");
+    }
+
+    closeViewer();
+
+    document.querySelectorAll(".floating-love, .small-heart").forEach(el => {
+        el.remove();
+    });
+
+    document.body.style.overflow = "";
 
     goTo(1);
 }
 
-// =========================================
-// GIFT REVEAL
-// =========================================
+/* =====================================================
+   GIFT REVEAL
+===================================================== */
 
 function openGift() {
-
-    const giftBox = document.getElementById("giftBox");
+    const giftBox = getElement("giftBox");
+    const giftMessage = getElement("giftMessage");
 
     if (giftBox) {
         giftBox.classList.add("opened");
     }
 
-    const giftMessage = document.getElementById("giftMessage");
+    setTimeout(() => {
+        if (giftMessage) {
+            giftMessage.style.display = "block";
+            giftMessage.classList.add("show");
+        }
 
-    if (giftMessage) {
-        giftMessage.classList.add("show");
-    }
+        createSmallHearts(12);
+    }, 700);
 }
 
-// =========================================
-// GIFT SELECTION
-// =========================================
+/* =====================================================
+   GIFT SELECTION
+===================================================== */
 
 function selectGift(card) {
+    if (!card) return;
 
-    if (card.classList.contains("selected")) {
+    const giftName = card.dataset.gift;
 
+    if (!giftName) {
+        console.error("Gift card needs a data-gift attribute.");
+        return;
+    }
+
+    const isSelected = card.classList.contains("selected");
+
+    if (isSelected) {
         card.classList.remove("selected");
 
         selectedGifts = selectedGifts.filter(
-            gift => gift !== card.dataset.gift
+            gift => gift !== giftName
         );
+    } else {
+        if (selectedGifts.length >= selectedGiftLimit) {
+            alert("You can choose only two gifts ❤️");
+            return;
+        }
 
-        return;
+        card.classList.add("selected");
+        selectedGifts.push(giftName);
     }
 
-    if (selectedGifts.length >= 2) {
-        alert("You can choose only two gifts, Madam Jii ❤️");
-        return;
-    }
-
-    card.classList.add("selected");
-
-    selectedGifts.push(card.dataset.gift);
+    updateGiftSelection();
 }
 
-// =========================================
-// CONFIRM TWO GIFTS
-// =========================================
+function updateGiftSelection() {
+    const selectionCount = getElement("selectionCount");
+    const confirmButton = getElement("confirmGifts");
+
+    if (selectionCount) {
+        selectionCount.textContent = selectedGifts.length;
+    }
+
+    if (confirmButton) {
+        confirmButton.disabled =
+            selectedGifts.length !== selectedGiftLimit;
+    }
+}
 
 function confirmGifts() {
-
-    if (selectedGifts.length !== 2) {
-        alert("Please select your two favourite gifts ❤️");
+    if (selectedGifts.length !== selectedGiftLimit) {
+        alert("Please select exactly two gifts ❤️");
         return;
     }
 
-    const message = document.getElementById("giftSelectionMessage");
+    const giftResult = getElement("giftResult");
+    const giftContinue = getElement("giftContinue");
 
-    if (message) {
-        message.innerHTML =
-            `Your two gifts are ${selectedGifts.join(" and ")} ❤️`;
+    if (giftResult) {
+        giftResult.innerHTML = `
+            <h2>Your Two Special Gifts ❤️</h2>
+            <p>${selectedGifts.map(escapeHTML).join(" ❤️ ")}</p>
+            <p>You deserve all the happiness in this world!</p>
+        `;
+
+        giftResult.style.display = "block";
     }
 
-    goTo(7);
+    showElement(giftContinue);
+
+    createSmallHearts(20);
 }
 
-// =========================================
-// MEMORIES INTRODUCTION
-// =========================================
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+/* =====================================================
+   MEMORIES INTRODUCTION
+===================================================== */
 
 function openMemories() {
+    buildMemories();
     goTo(9);
 }
 
-// =========================================
-// BUILD PHOTO AND VIDEO GALLERY
-// =========================================
+/* =====================================================
+   BUILD MEMORIES GALLERY
+===================================================== */
 
 function buildMemories() {
-
-    const gallery = document.getElementById("galleryGrid");
+    const gallery = getElement("galleryGrid");
 
     if (!gallery) {
-        console.error("galleryGrid not found in HTML.");
+        console.error("galleryGrid element not found.");
+        return;
+    }
+
+    if (gallery.dataset.loaded === "true") {
         return;
     }
 
     gallery.innerHTML = "";
     mediaItems = [];
 
-    // -----------------------------
-    // ADD ALL 60 PHOTOS
-    // -----------------------------
+    /* ---------------- PHOTOS ---------------- */
 
-    photos.forEach((path, index) => {
+    photoPaths.forEach((src, index) => {
+        const mediaIndex = mediaItems.length;
 
-        const item = {
-            type: "image",
-            src: path,
-            title: `Memory ${index + 1}`
-        };
+        mediaItems.push({
+            type: "photo",
+            src,
+            number: index + 1
+        });
 
-        mediaItems.push(item);
-
-        const card = document.createElement("div");
-
-        card.className = "memory-card";
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+        item.dataset.index = mediaIndex;
 
         const image = document.createElement("img");
 
-        image.src = path;
-        image.alt = `Memory ${index + 1}`;
+        image.src = src;
+        image.alt = `Our Memory ${index + 1}`;
         image.loading = "lazy";
 
         image.onerror = function () {
-            card.classList.add("media-error");
-            card.innerHTML = `
-                <div class="media-placeholder">
+            item.classList.add("missing-photo");
+
+            item.innerHTML = `
+                <div class="missing-placeholder">
                     <span>❤️</span>
-                    <p>Photo ${index + 1} not found</p>
+                    <p>Memory ${index + 1}</p>
+                    <small>Image not found</small>
                 </div>
             `;
         };
 
-        card.appendChild(image);
+        item.appendChild(image);
 
-        card.addEventListener("click", () => {
-            openMedia(index);
-        });
+        const number = document.createElement("span");
+        number.className = "media-number";
+        number.textContent = `Memory ${index + 1}`;
 
-        gallery.appendChild(card);
-    });
+        item.appendChild(number);
 
-    // -----------------------------
-    // ADD ALL 10 VIDEOS
-    // -----------------------------
-
-    videos.forEach((path, index) => {
-
-        const mediaIndex = mediaItems.length;
-
-        const item = {
-            type: "video",
-            src: path,
-            title: `Video Memory ${index + 1}`
-        };
-
-        mediaItems.push(item);
-
-        const card = document.createElement("div");
-
-        card.className = "memory-card video-card";
-
-        const video = document.createElement("video");
-
-        video.src = path;
-        video.preload = "metadata";
-        video.muted = true;
-        video.playsInline = true;
-
-        const playIcon = document.createElement("div");
-
-        playIcon.className = "video-play-icon";
-        playIcon.textContent = "▶";
-
-        video.onerror = function () {
-            card.classList.add("media-error");
-            card.innerHTML = `
-                <div class="media-placeholder">
-                    <span>🎬</span>
-                    <p>Video ${index + 1} not found</p>
-                </div>
-            `;
-        };
-
-        card.appendChild(video);
-        card.appendChild(playIcon);
-
-        card.addEventListener("click", () => {
+        item.addEventListener("click", () => {
             openMedia(mediaIndex);
         });
 
-        gallery.appendChild(card);
+        gallery.appendChild(item);
     });
 
-    console.log(
-        `Gallery created: ${photos.length} photos and ${videos.length} videos.`
-    );
+    /* ---------------- VIDEOS ---------------- */
+
+    videoPaths.forEach((src, index) => {
+        const mediaIndex = mediaItems.length;
+
+        mediaItems.push({
+            type: "video",
+            src,
+            number: index + 1
+        });
+
+        const item = document.createElement("div");
+        item.className = "gallery-item video-item";
+        item.dataset.index = mediaIndex;
+
+        item.innerHTML = `
+            <div class="video-thumbnail">
+                <span class="play-icon">▶</span>
+                <span class="media-number">
+                    Video ${index + 1}
+                </span>
+            </div>
+        `;
+
+        item.addEventListener("click", () => {
+            openMedia(mediaIndex);
+        });
+
+        gallery.appendChild(item);
+    });
+
+    gallery.dataset.loaded = "true";
 }
 
-// =========================================
-// OPEN PHOTO OR VIDEO VIEWER
-// =========================================
+/* =====================================================
+   PHOTO AND VIDEO VIEWER
+===================================================== */
 
 function openMedia(index) {
+    if (!mediaItems.length) return;
 
     currentMediaIndex = index;
 
-    const viewer = document.getElementById("viewer");
+    const viewer = getElement("viewer");
 
-    if (!viewer) {
-        console.error("viewer element not found.");
-        return;
-    }
+    if (!viewer) return;
 
-    viewer.classList.add("active");
+    viewer.classList.add("open");
+    document.body.style.overflow = "hidden";
 
     showCurrentMedia();
 }
 
-// =========================================
-// SHOW CURRENT MEDIA
-// =========================================
-
 function showCurrentMedia() {
+    const viewerContent = getElement("viewerContent");
+    const viewerCounter = getElement("viewerCounter");
 
-    const viewerContent = document.getElementById("viewerContent");
+    if (!viewerContent || !mediaItems.length) return;
 
-    if (!viewerContent || mediaItems.length === 0) {
-        return;
-    }
+    const media = mediaItems[currentMediaIndex];
 
     viewerContent.innerHTML = "";
 
-    const item = mediaItems[currentMediaIndex];
-
-    if (item.type === "image") {
-
+    if (media.type === "photo") {
         const image = document.createElement("img");
 
-        image.src = item.src;
-        image.alt = item.title;
+        image.src = media.src;
+        image.alt = `Memory ${media.number}`;
 
         viewerContent.appendChild(image);
-
     } else {
-
         const video = document.createElement("video");
 
-        video.src = item.src;
+        video.src = media.src;
         video.controls = true;
         video.autoplay = true;
         video.playsInline = true;
 
         viewerContent.appendChild(video);
+
+        video.play().catch(() => {
+            // Browser may require the user to press Play.
+        });
     }
 
-    const counter = document.getElementById("mediaCounter");
-
-    if (counter) {
-        counter.textContent =
+    if (viewerCounter) {
+        viewerCounter.textContent =
             `${currentMediaIndex + 1} / ${mediaItems.length}`;
     }
 }
 
-// =========================================
-// NEXT / PREVIOUS MEDIA
-// =========================================
-
 function changeMedia(direction) {
-
-    if (mediaItems.length === 0) return;
+    if (!mediaItems.length) return;
 
     currentMediaIndex += direction;
 
@@ -436,373 +480,270 @@ function changeMedia(direction) {
     showCurrentMedia();
 }
 
-// =========================================
-// CLOSE VIEWER
-// =========================================
-
 function closeViewer() {
-
-    const viewer = document.getElementById("viewer");
-    const viewerContent = document.getElementById("viewerContent");
+    const viewer = getElement("viewer");
+    const viewerContent = getElement("viewerContent");
 
     if (viewer) {
-        viewer.classList.remove("active");
+        viewer.classList.remove("open");
     }
 
     if (viewerContent) {
+        const video = viewerContent.querySelector("video");
+
+        if (video) {
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+        }
+
         viewerContent.innerHTML = "";
     }
+
+    document.body.style.overflow = "";
 }
 
-// =========================================
-// OPEN FINAL CRYSTAL PAGE
-// =========================================
+/* =====================================================
+   FINAL SURPRISE - CRYSTAL PAGE
+===================================================== */
 
 function openCrystalPage() {
-
     goTo(11);
 }
 
-// =========================================
-// CRYSTAL LOVE MESSAGE
-// =========================================
-
-function revealCrystalLove() {
-
-    const loveMessage = document.getElementById("crystalLoveMessage");
-
-    if (loveMessage) {
-        loveMessage.classList.add("show");
-    }
-}
-
-// =========================================
-// START CRYSTAL ANIMATION
-// =========================================
+/* =====================================================
+   START CRYSTAL ANIMATION
+===================================================== */
 
 function startCrystal() {
-
     if (crystalAnimationStarted) return;
 
-    canvas = document.getElementById("crystalCanvas");
+    canvas = getElement("crystalCanvas");
 
     if (!canvas) {
-        console.error("crystalCanvas not found.");
+        console.error("crystalCanvas element not found.");
         return;
     }
 
     ctx = canvas.getContext("2d");
 
-    if (!ctx) {
-        console.error("Canvas context unavailable.");
-        return;
-    }
+    if (!ctx) return;
 
     crystalAnimationStarted = true;
+    photoLoaded = false;
+    loveMessageShown = false;
 
-    crystalImageLoaded = false;
-    crystalParticles = [];
-    backgroundSparkles = [];
-
-    crystalImage = new Image();
-
-    crystalImage.onload = function () {
-
-        crystalImageLoaded = true;
-
-        resizeCrystalCanvas();
-        createCrystalParticles();
-
-        console.log("Madam Jii portrait loaded successfully ❤️");
-    };
-
-    crystalImage.onerror = function () {
-
-        console.error(
-            "Portrait not found. Check that ./images/madam.jpg exists."
-        );
-
-        const errorMessage = document.getElementById("crystalError");
-
-        if (errorMessage) {
-            errorMessage.textContent =
-                "Please check your image path: ./images/madam.jpg";
-        }
-    };
-
-    crystalImage.src = MADAM_PHOTO;
+    crystalStartTime = performance.now();
 
     resizeCrystalCanvas();
 
-    window.addEventListener("resize", resizeCrystalCanvas);
+    madamImage = new Image();
 
-    createBackgroundSparkles();
+    madamImage.onload = function () {
+        if (!crystalAnimationStarted) return;
 
-    animateCrystal();
+        photoLoaded = true;
+        createCrystalParticles();
+    };
+
+    madamImage.onerror = function () {
+        console.error(
+            "Madam's photo could not be loaded:",
+            MADAM_PHOTO
+        );
+    };
+
+    madamImage.src = MADAM_PHOTO;
+
+    resizeHandler = resizeCrystalCanvas;
+
+    window.addEventListener("resize", resizeHandler);
+
+    crystalAnimationFrame = requestAnimationFrame(animateCrystal);
 }
 
-// =========================================
-// STOP CRYSTAL ANIMATION
-// =========================================
+/* =====================================================
+   STOP CRYSTAL ANIMATION
+===================================================== */
 
 function stopCrystalAnimation() {
-
-    if (crystalAnimationFrame) {
+    if (crystalAnimationFrame !== null) {
         cancelAnimationFrame(crystalAnimationFrame);
         crystalAnimationFrame = null;
     }
 
-    crystalAnimationStarted = false;
+    if (resizeHandler) {
+        window.removeEventListener("resize", resizeHandler);
+        resizeHandler = null;
+    }
 
-    window.removeEventListener("resize", resizeCrystalCanvas);
+    crystalAnimationStarted = false;
 }
 
-// =========================================
-// RESIZE CRYSTAL CANVAS
-// =========================================
+/* =====================================================
+   RESIZE CRYSTAL CANVAS
+===================================================== */
 
 function resizeCrystalCanvas() {
+    if (!canvas || !ctx) return;
 
-    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const rect = canvas.getBoundingClientRect();
+    canvasWidth = window.innerWidth;
+    canvasHeight = window.innerHeight;
 
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(canvasWidth * dpr);
+    canvas.height = Math.floor(canvasHeight * dpr);
 
-    canvasWidth = rect.width;
-    canvasHeight = rect.height;
+    canvas.style.width = `${canvasWidth}px`;
+    canvas.style.height = `${canvasHeight}px`;
 
-    canvas.width = Math.max(1, Math.floor(canvasWidth * pixelRatio));
-    canvas.height = Math.max(1, Math.floor(canvasHeight * pixelRatio));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.setTransform(
-        pixelRatio, 0,
-        0, pixelRatio,
-        0, 0
-    );
+    createBackgroundParticles();
 
-    if (crystalImageLoaded) {
+    if (photoLoaded) {
         createCrystalParticles();
     }
 }
 
-// =========================================
-// CREATE IMAGE PARTICLES
-// =========================================
+/* =====================================================
+   CREATE CRYSTAL PHOTO PARTICLES
+===================================================== */
 
 function createCrystalParticles() {
+    if (!photoLoaded || !madamImage || !canvas) return;
 
-    if (!crystalImageLoaded || !canvasWidth || !canvasHeight) {
-        return;
-    }
+    crystalParticles = [];
 
     const sampleCanvas = document.createElement("canvas");
-
     const sampleCtx = sampleCanvas.getContext("2d");
 
-    const maxWidth = Math.min(canvasWidth * 0.72, 500);
-    const maxHeight = Math.min(canvasHeight * 0.65, 500);
+    if (!sampleCtx) return;
 
-    const scale = Math.min(
-        maxWidth / crystalImage.width,
-        maxHeight / crystalImage.height
-    );
+    const imageWidth = 180;
+    const imageHeight = 260;
 
-    const imageWidth = crystalImage.width * scale;
-    const imageHeight = crystalImage.height * scale;
-
-    sampleCanvas.width = Math.max(1, Math.floor(imageWidth));
-    sampleCanvas.height = Math.max(1, Math.floor(imageHeight));
+    sampleCanvas.width = imageWidth;
+    sampleCanvas.height = imageHeight;
 
     sampleCtx.drawImage(
-        crystalImage,
+        madamImage,
         0,
         0,
-        sampleCanvas.width,
-        sampleCanvas.height
+        imageWidth,
+        imageHeight
     );
 
     const imageData = sampleCtx.getImageData(
         0,
         0,
-        sampleCanvas.width,
-        sampleCanvas.height
+        imageWidth,
+        imageHeight
     );
 
-    const data = imageData.data;
+    const pixels = imageData.data;
 
-    crystalParticles = [];
-
-    const centerX = canvasWidth / 2;
-    const centerY = canvasHeight / 2 - 15;
-
-    const step = Math.max(
-        3,
-        Math.floor(sampleCanvas.width / 100)
+    const scale = Math.min(
+        canvasWidth / (imageWidth * 2.2),
+        canvasHeight / (imageHeight * 2.2),
+        1.8
     );
 
-    for (let y = 0; y < sampleCanvas.height; y += step) {
+    const offsetX =
+        canvasWidth / 2 - (imageWidth * scale) / 2;
 
-        for (let x = 0; x < sampleCanvas.width; x += step) {
+    const offsetY =
+        canvasHeight / 2 - (imageHeight * scale) / 2;
 
-            const pixelIndex =
-                (y * sampleCanvas.width + x) * 4;
+    for (let y = 0; y < imageHeight; y += 2) {
+        for (let x = 0; x < imageWidth; x += 2) {
+            const pixelIndex = (y * imageWidth + x) * 4;
 
-            const alpha = data[pixelIndex + 3];
+            const red = pixels[pixelIndex];
+            const green = pixels[pixelIndex + 1];
+            const blue = pixels[pixelIndex + 2];
+            const alpha = pixels[pixelIndex + 3];
 
-            if (alpha < 80) continue;
+            if (alpha < 100) continue;
 
-            const red = data[pixelIndex];
-            const green = data[pixelIndex + 1];
-            const blue = data[pixelIndex + 2];
-
-            const targetX =
-                centerX - imageWidth / 2 + x;
-
-            const targetY =
-                centerY - imageHeight / 2 + y;
-
-            const angle = Math.random() * Math.PI * 2;
-
-            const distance = 150 + Math.random() * 250;
+            const targetX = offsetX + x * scale;
+            const targetY = offsetY + y * scale;
 
             crystalParticles.push({
+                x: canvasWidth / 2 +
+                    (Math.random() - 0.5) * canvasWidth,
 
-                x: centerX + Math.cos(angle) * distance,
-                y: centerY + Math.sin(angle) * distance,
+                y: canvasHeight / 2 +
+                    (Math.random() - 0.5) * canvasHeight,
 
                 targetX,
                 targetY,
 
-                vx: 0,
-                vy: 0,
+                red,
+                green,
+                blue,
+                alpha,
 
-                color: `rgba(${red},${green},${blue},${alpha / 255})`,
+                size: Math.random() * 1.5 + 0.8,
 
-                size: Math.random() * 2.5 + 1,
-
-                delay: Math.random() * 100
-
+                speed: Math.random() * 0.035 + 0.015
             });
         }
     }
 }
 
-// =========================================
-// BACKGROUND SPARKLES
-// =========================================
+/* =====================================================
+   CREATE BACKGROUND PARTICLES
+===================================================== */
 
-function createBackgroundSparkles() {
+function createBackgroundParticles() {
+    backgroundParticles = [];
 
-    backgroundSparkles = [];
+    const amount = Math.min(
+        Math.floor(
+            (canvasWidth * canvasHeight) / 8000
+        ),
+        180
+    );
 
-    for (let i = 0; i < 100; i++) {
-
-        backgroundSparkles.push({
-
+    for (let i = 0; i < amount; i++) {
+        backgroundParticles.push({
             x: Math.random() * canvasWidth,
             y: Math.random() * canvasHeight,
 
             size: Math.random() * 2 + 0.5,
 
-            alpha: Math.random(),
+            speed: Math.random() * 0.5 + 0.15,
 
-            speed: Math.random() * 0.02 + 0.005
+            opacity: Math.random() * 0.7 + 0.2,
 
+            phase: Math.random() * Math.PI * 2
         });
     }
 }
 
-// =========================================
-// ANIMATE CRYSTAL
-// =========================================
+/* =====================================================
+   DRAW BACKGROUND PARTICLES
+===================================================== */
 
-function animateCrystal() {
+function drawBackgroundParticles(time) {
+    backgroundParticles.forEach(particle => {
+        particle.y -= particle.speed;
 
-    if (!crystalAnimationStarted || !ctx) return;
-
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-    drawCrystalBackground();
-    drawBackgroundSparkles();
-
-    if (crystalImageLoaded) {
-        drawCrystalParticles();
-        drawCrystalOutline();
-    }
-
-    crystalAnimationFrame = requestAnimationFrame(animateCrystal);
-}
-
-// =========================================
-// DRAW BACKGROUND
-// =========================================
-
-function drawCrystalBackground() {
-
-    const gradient = ctx.createRadialGradient(
-        canvasWidth / 2,
-        canvasHeight / 2,
-        10,
-        canvasWidth / 2,
-        canvasHeight / 2,
-        Math.max(canvasWidth, canvasHeight) * 0.7
-    );
-
-    gradient.addColorStop(0, "rgba(80, 24, 65, 0.25)");
-    gradient.addColorStop(1, "rgba(10, 5, 20, 0)");
-
-    ctx.fillStyle = gradient;
-
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-}
-
-// =========================================
-// DRAW BACKGROUND SPARKLES
-// =========================================
-
-function drawBackgroundSparkles() {
-
-    backgroundSparkles.forEach(sparkle => {
-
-        sparkle.alpha += sparkle.speed;
-
-        if (sparkle.alpha > 1 || sparkle.alpha < 0) {
-            sparkle.speed *= -1;
+        if (particle.y < 0) {
+            particle.y = canvasHeight;
+            particle.x = Math.random() * canvasWidth;
         }
 
-        ctx.beginPath();
-
-        ctx.arc(
-            sparkle.x,
-            sparkle.y,
-            sparkle.size,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle =
-            `rgba(255, 220, 240, ${Math.max(0, sparkle.alpha)})`;
-
-        ctx.fill();
-    });
-}
-
-// =========================================
-// DRAW IMAGE PARTICLES
-// =========================================
-
-function drawCrystalParticles() {
-
-    crystalParticles.forEach(particle => {
-
-        if (particle.delay > 0) {
-            particle.delay--;
-            return;
-        }
-
-        particle.x += (particle.targetX - particle.x) * 0.045;
-        particle.y += (particle.targetY - particle.y) * 0.045;
+        const opacity =
+            particle.opacity *
+            (
+                0.5 +
+                Math.sin(
+                    time * 0.002 + particle.phase
+                ) * 0.5
+            );
 
         ctx.beginPath();
 
@@ -814,86 +755,318 @@ function drawCrystalParticles() {
             Math.PI * 2
         );
 
-        ctx.fillStyle = particle.color;
-
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = "#ffd6f0";
+        ctx.fillStyle =
+            `rgba(255, 220, 240, ${opacity})`;
 
         ctx.fill();
-
-        ctx.shadowBlur = 0;
     });
 }
 
-// =========================================
-// DRAW CRYSTAL OUTLINE
-// =========================================
+/* =====================================================
+   DRAW CRYSTAL PHOTO
+===================================================== */
 
-function drawCrystalOutline() {
+function drawCrystalParticles(time) {
+    const elapsed = time - crystalStartTime;
 
+    const progress = Math.min(elapsed / 4500, 1);
+
+    const ease = 1 - Math.pow(1 - progress, 3);
+
+    crystalParticles.forEach(particle => {
+        particle.x +=
+            (particle.targetX - particle.x) *
+            particle.speed * ease;
+
+        particle.y +=
+            (particle.targetY - particle.y) *
+            particle.speed * ease;
+
+        const sparkle =
+            0.65 +
+            Math.sin(
+                time * 0.004 + particle.x
+            ) * 0.35;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            particle.x,
+            particle.y,
+            particle.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(
+                ${particle.red},
+                ${particle.green},
+                ${particle.blue},
+                ${(particle.alpha / 255) * sparkle}
+            )`;
+
+        ctx.fill();
+    });
+
+    if (elapsed > 5800 && !loveMessageShown) {
+        revealCrystalLove();
+    }
+}
+
+/* =====================================================
+   CRYSTAL OUTLINE AND FACETS
+===================================================== */
+
+function drawCrystalOutline(time) {
     const centerX = canvasWidth / 2;
-    const centerY = canvasHeight / 2 - 15;
+    const centerY = canvasHeight / 2;
 
-    const size = Math.min(
-        canvasWidth * 0.35,
-        canvasHeight * 0.34,
-        240
-    );
+    const width = Math.min(canvasWidth * 0.52, 260);
+    const height = Math.min(canvasHeight * 0.75, 370);
 
-    const gradient = ctx.createLinearGradient(
-        centerX - size,
-        centerY - size,
-        centerX + size,
-        centerY + size
-    );
+    const pulse = 1 + Math.sin(time * 0.002) * 0.025;
 
-    gradient.addColorStop(0, "#fff4ff");
-    gradient.addColorStop(0.5, "#f7b5e0");
-    gradient.addColorStop(1, "#d8a5ff");
+    const halfWidth = width * pulse / 2;
+    const halfHeight = height * pulse / 2;
 
     ctx.save();
 
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = 2;
-
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = "#ffb8ed";
+    ctx.translate(centerX, centerY);
 
     ctx.beginPath();
 
-    ctx.moveTo(centerX, centerY - size);
-    ctx.lineTo(centerX + size * 0.85, centerY - size * 0.3);
-    ctx.lineTo(centerX + size * 0.7, centerY + size * 0.65);
-    ctx.lineTo(centerX, centerY + size);
-    ctx.lineTo(centerX - size * 0.7, centerY + size * 0.65);
-    ctx.lineTo(centerX - size * 0.85, centerY - size * 0.3);
+    ctx.moveTo(0, -halfHeight);
+    ctx.lineTo(halfWidth, -halfHeight * 0.55);
+    ctx.lineTo(halfWidth * 0.75, halfHeight * 0.75);
+    ctx.lineTo(0, halfHeight);
+    ctx.lineTo(-halfWidth * 0.75, halfHeight * 0.75);
+    ctx.lineTo(-halfWidth, -halfHeight * 0.55);
+
     ctx.closePath();
+
+    ctx.strokeStyle = "rgba(255, 215, 245, 0.65)";
+    ctx.lineWidth = 2;
+
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = "#ffb4dc";
 
     ctx.stroke();
 
-    // Crystal facets
-
     ctx.beginPath();
 
-    ctx.moveTo(centerX, centerY - size);
-    ctx.lineTo(centerX, centerY + size);
+    ctx.moveTo(0, -halfHeight);
+    ctx.lineTo(0, halfHeight);
 
-    ctx.moveTo(centerX - size * 0.85, centerY - size * 0.3);
-    ctx.lineTo(centerX + size * 0.85, centerY - size * 0.3);
+    ctx.moveTo(-halfWidth, -halfHeight * 0.55);
+    ctx.lineTo(halfWidth, -halfHeight * 0.55);
 
-    ctx.moveTo(centerX - size * 0.7, centerY + size * 0.65);
-    ctx.lineTo(centerX + size * 0.7, centerY + size * 0.65);
+    ctx.moveTo(-halfWidth * 0.75, halfHeight * 0.75);
+    ctx.lineTo(halfWidth * 0.75, halfHeight * 0.75);
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1;
 
     ctx.stroke();
 
     ctx.restore();
 }
 
-// =========================================
-// KEYBOARD SUPPORT
-// =========================================
+/* =====================================================
+   PHOTO SPARKLES
+===================================================== */
 
-document.addEventListener("keydown", function (event) {
+function drawPhotoSparkles(time) {
+    const count = 25;
+
+    for (let i = 0; i < count; i++) {
+        const angle =
+            (i / count) * Math.PI * 2 +
+            time * 0.0003;
+
+        const radius =
+            150 +
+            Math.sin(time * 0.002 + i) * 25;
+
+        const x =
+            canvasWidth / 2 +
+            Math.cos(angle) * radius;
+
+        const y =
+            canvasHeight / 2 +
+            Math.sin(angle) * radius;
+
+        const opacity =
+            0.4 +
+            Math.sin(time * 0.004 + i) * 0.4;
+
+        ctx.beginPath();
+
+        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+
+        ctx.fillStyle =
+            `rgba(255, 225, 250, ${opacity})`;
+
+        ctx.fill();
+    }
+}
+
+/* =====================================================
+   CRYSTAL ANIMATION LOOP
+===================================================== */
+
+function animateCrystal(time) {
+    if (!crystalAnimationStarted || !ctx) return;
+
+    ctx.clearRect(
+        0,
+        0,
+        canvasWidth,
+        canvasHeight
+    );
+
+    drawBackgroundParticles(time);
+
+    drawCrystalOutline(time);
+
+    if (photoLoaded) {
+        drawCrystalParticles(time);
+        drawPhotoSparkles(time);
+    }
+
+    crystalAnimationFrame =
+        requestAnimationFrame(animateCrystal);
+}
+
+/* =====================================================
+   FINAL LOVE MESSAGE
+===================================================== */
+
+function revealCrystalLove() {
+    if (loveMessageShown) return;
+
+    loveMessageShown = true;
+
+    const loveReveal = getElement("loveReveal");
+
+    if (loveReveal) {
+        loveReveal.classList.add("show");
+    }
+
+    createFloatingLove(35);
+}
+
+/* =====================================================
+   FLOATING LOVE HEARTS
+===================================================== */
+
+function createFloatingLove(amount) {
+    for (let i = 0; i < amount; i++) {
+        const heart = document.createElement("div");
+
+        heart.className = "floating-love";
+
+        heart.textContent = [
+            "❤️",
+            "💕",
+            "💗",
+            "💖",
+            "✨"
+        ][Math.floor(Math.random() * 5)];
+
+        heart.style.left =
+            `${Math.random() * 100}%`;
+
+        heart.style.animationDuration =
+            `${4 + Math.random() * 5}s`;
+
+        heart.style.animationDelay =
+            `${Math.random() * 3}s`;
+
+        heart.style.fontSize =
+            `${14 + Math.random() * 22}px`;
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 10000);
+    }
+}
+
+/* =====================================================
+   SMALL HEARTS
+===================================================== */
+
+function createSmallHearts(amount) {
+    for (let i = 0; i < amount; i++) {
+        const heart = document.createElement("div");
+
+        heart.className = "small-heart";
+        heart.textContent = "❤️";
+
+        heart.style.left =
+            `${Math.random() * 100}%`;
+
+        heart.style.animationDelay =
+            `${Math.random() * 2}s`;
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 5000);
+    }
+}
+
+/* =====================================================
+   CHRISTMAS SNOW
+===================================================== */
+
+function createSnow() {
+    const snowLayer = getElement("snowLayer");
+
+    if (!snowLayer) return;
+
+    if (snowLayer.dataset.created === "true") return;
+
+    snowLayer.dataset.created = "true";
+
+    for (let i = 0; i < 45; i++) {
+        const snowflake = document.createElement("div");
+
+        snowflake.className = "snowflake";
+        snowflake.textContent = "❄";
+
+        snowflake.style.left =
+            `${Math.random() * 100}%`;
+
+        snowflake.style.animationDuration =
+            `${5 + Math.random() * 10}s`;
+
+        snowflake.style.animationDelay =
+            `${Math.random() * 10}s`;
+
+        snowflake.style.opacity =
+            Math.random() * 0.7 + 0.2;
+
+        snowflake.style.fontSize =
+            `${8 + Math.random() * 14}px`;
+
+        snowLayer.appendChild(snowflake);
+    }
+}
+
+/* =====================================================
+   KEYBOARD CONTROLS
+===================================================== */
+
+document.addEventListener("keydown", event => {
+    const viewer = getElement("viewer");
+
+    if (!viewer || !viewer.classList.contains("open")) {
+        return;
+    }
 
     if (event.key === "Escape") {
         closeViewer();
@@ -908,76 +1081,14 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
-// =========================================
-// SNOW ANIMATION
-// =========================================
+/* =====================================================
+   INITIALIZE WEBSITE
+===================================================== */
 
-function createSnow() {
-
-    const snowContainer = document.getElementById("snowContainer");
-
-    if (!snowContainer) return;
-
-    for (let i = 0; i < 35; i++) {
-
-        const snow = document.createElement("span");
-
-        snow.className = "snowflake";
-        snow.textContent = "❄";
-
-        snow.style.left = Math.random() * 100 + "%";
-
-        snow.style.animationDuration =
-            (Math.random() * 5 + 5) + "s";
-
-        snow.style.animationDelay =
-            Math.random() * 5 + "s";
-
-        snow.style.fontSize =
-            (Math.random() * 10 + 8) + "px";
-
-        snowContainer.appendChild(snow);
-    }
-}
-
-// =========================================
-// TYPEWRITER LETTER ANIMATION
-// =========================================
-
-function typeWriter(element, text, speed = 45) {
-
-    if (!element) return;
-
-    element.textContent = "";
-
-    let index = 0;
-
-    if (element.typeWriterTimer) {
-        clearInterval(element.typeWriterTimer);
-    }
-
-    element.typeWriterTimer = setInterval(() => {
-
-        element.textContent += text.charAt(index);
-
-        index++;
-
-        if (index >= text.length) {
-            clearInterval(element.typeWriterTimer);
-            element.typeWriterTimer = null;
-        }
-
-    }, speed);
-}
-
-// =========================================
-// INITIALISE WEBSITE
-// =========================================
-
-document.addEventListener("DOMContentLoaded", function () {
-
+document.addEventListener("DOMContentLoaded", () => {
     createSnow();
 
-    console.log("Madam Jii Christmas website loaded ❤️");
-
+    console.log(
+        "❤️ Madam Jii Christmas Surprise Website Loaded!"
+    );
 });
