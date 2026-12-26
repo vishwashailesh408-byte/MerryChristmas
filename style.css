@@ -494,6 +494,10 @@ main {
     transition: transform .4s ease;
 }
 
+#galleryGrid .gallery-item:nth-child(10) img {
+    object-position: center bottom;
+}
+
 .gallery-item:hover img,
 .gallery-item:hover video {
     transform: scale(1.08);
@@ -1080,7 +1084,12 @@ main {
     }
 
     .love-reveal {
-        bottom: max(44px, 12dvh);
+        bottom: max(22px, 6dvh);
+    }
+
+    .replay-btn {
+        top: max(8px, env(safe-area-inset-top));
+        bottom: auto;
     }
 
     .love-reveal h2 {
