@@ -17,10 +17,12 @@
 
 html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
     color: var(--white);
     background:
@@ -77,9 +79,11 @@ main {
 
 .page {
     display: none;
+    min-height: 100vh;
     min-height: 100svh;
+    min-height: 100dvh;
     width: 100%;
-    padding: 55px 20px;
+    padding: clamp(28px, 5vh, 55px) max(20px, env(safe-area-inset-right)) clamp(28px, 5vh, 55px) max(20px, env(safe-area-inset-left));
     align-items: center;
     justify-content: center;
     text-align: center;
@@ -103,6 +107,7 @@ main {
 
 .content {
     width: 100%;
+    min-width: 0;
     max-width: 760px;
     margin: auto;
     position: relative;
@@ -123,7 +128,7 @@ main {
 
 .script-title {
     font-family: 'Great Vibes', cursive;
-    font-size: clamp(52px, 9vw, 90px);
+    font-size: clamp(42px, 9vw, 90px);
     line-height: 1.2;
     font-weight: 400;
     color: var(--pink);
@@ -199,6 +204,10 @@ main {
     font-weight: 600;
     margin: 14px 7px;
     transition: .3s ease;
+    max-width: 100%;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .primary-btn {
@@ -321,6 +330,7 @@ main {
     font-family: 'Cormorant Garamond', serif;
     font-size: 20px;
     line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .letter-card p,
@@ -534,16 +544,19 @@ main {
     background: #090409f5;
     align-items: center;
     justify-content: center;
-    padding: 50px 65px;
+    padding: 50px max(65px, env(safe-area-inset-right)) 50px max(65px, env(safe-area-inset-left));
 }
 
 .viewer.open {
     display: flex;
+    box-sizing: border-box;
 }
 
 .viewer-content {
+    width: 100%;
     max-width: 100%;
     max-height: 80vh;
+    max-height: 80dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -551,8 +564,11 @@ main {
 
 .viewer-content img,
 .viewer-content video {
+    width: auto;
+    height: auto;
     max-width: 100%;
     max-height: 80vh;
+    max-height: 80dvh;
     object-fit: contain;
     border-radius: 10px;
 }
@@ -816,16 +832,44 @@ main {
     }
 }
 
-/* MOBILE RESPONSIVE */
+/* RESPONSIVE LAYOUTS */
 
 @media (max-width: 700px) {
     .page {
-        padding: 38px 16px;
+        align-items: flex-start;
+        padding: max(28px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .content {
+        margin-top: auto;
+        margin-bottom: auto;
     }
 
     .small-label {
         font-size: 9px;
-        letter-spacing: 2.5px;
+        letter-spacing: clamp(1.5px, .6vw, 2.5px);
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .script-title {
+        font-size: clamp(42px, 11vw, 68px);
+        line-height: 1.12;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .message {
+        font-size: clamp(18px, 5vw, 23px);
+        line-height: 1.65;
+    }
+
+    .romantic-line {
+        font-size: clamp(18px, 5vw, 21px);
+        line-height: 1.55;
     }
 
     .gift-grid {
@@ -835,13 +879,6 @@ main {
 
     .choice-card {
         min-height: 120px;
-    }
-
-    .letter-card,
-    .promise-card {
-        padding: 22px 20px;
-        font-size: 18px;
-        line-height: 1.7;
     }
 
     .letter-greeting {
@@ -859,12 +896,14 @@ main {
 
     .letter-card,
     .promise-card {
+        padding: clamp(18px, 5vw, 24px);
         font-size: 18px;
-        padding: 23px;
+        line-height: 1.65;
+        border-radius: 18px;
     }
 
     .viewer {
-        padding: 50px 48px;
+        padding: max(48px, env(safe-area-inset-top)) max(44px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(44px, env(safe-area-inset-left));
     }
 
     .viewer-arrow {
@@ -907,9 +946,27 @@ main {
     }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
     .page {
-        padding: 30px 12px;
+        padding-right: max(14px, env(safe-area-inset-right));
+        padding-left: max(14px, env(safe-area-inset-left));
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        width: min(100%, 360px);
+        margin: 10px auto;
+        padding: 13px 18px;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .gift-box {
+        font-size: clamp(82px, 25vw, 110px);
+    }
+
+    .gift-message {
+        font-size: clamp(21px, 6vw, 25px);
     }
 
     .gift-grid {
@@ -917,36 +974,91 @@ main {
     }
 
     .choice-card {
-        min-height: 112px;
-        padding: 14px 8px;
+        min-height: 108px;
+        padding: 12px 8px;
     }
 
     .choice-card span {
         font-size: 32px;
+        margin-bottom: 8px;
     }
 
     .choice-card strong {
         font-size: 11px;
-    }
-
-    .letter-card,
-    .promise-card {
-        padding: 19px 16px;
-        font-size: 17px;
+        line-height: 1.4;
     }
 
     .gallery-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 22px auto;
     }
 
-    .primary-btn,
-    .secondary-btn {
-        padding: 13px 22px;
+    .gallery-note {
+        font-size: 20px;
+        margin: 16px 0;
+    }
+
+    .viewer {
+        padding: max(46px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right)) max(46px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
+    }
+
+    .viewer-close {
+        top: max(4px, env(safe-area-inset-top));
+        right: max(12px, env(safe-area-inset-right));
+    }
+}
+
+@media (max-width: 380px) {
+    .letter-card,
+    .promise-card {
+        padding: 18px 15px;
+        font-size: 17px;
+    }
+
+    .viewer {
+        padding-right: max(34px, env(safe-area-inset-right));
+        padding-left: max(34px, env(safe-area-inset-left));
+    }
+
+    .viewer-arrow {
+        width: 32px;
+        height: 32px;
         font-size: 13px;
+    }
+
+    .prev-arrow {
+        left: 2px;
+    }
+
+    .next-arrow {
+        right: 2px;
     }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
+    .page:not(.crystal-page) {
+        align-items: flex-start;
+        padding-top: 22px;
+        padding-bottom: 22px;
+    }
+
+    .content {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .script-title {
+        font-size: clamp(38px, 8vw, 58px);
+        margin-bottom: 12px;
+    }
+
+    .letter-card,
+    .promise-card {
+        margin: 16px auto;
+        padding: 18px 22px;
+    }
+
     .crystal-heading {
         top: 38px;
         font-size: clamp(30px, 5vw, 42px);
@@ -973,6 +1085,15 @@ main {
     .love-reveal .forever-text {
         font-size: 18px;
         margin-top: 3px;
+    }
+}
+
+@media (hover: none) {
+    .primary-btn:hover,
+    .choice-card:hover,
+    .gallery-item:hover img,
+    .gallery-item:hover video {
+        transform: none;
     }
 }
 
