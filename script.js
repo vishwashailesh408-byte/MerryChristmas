@@ -10,13 +10,11 @@
    CONFIGURATION
 ===================================================== */
 
-const PHOTO_COUNT = 60;
-const VIDEO_COUNT = 10;
+const PHOTO_COUNT = 61;
+const VIDEO_COUNT = 11;
 
 const MADAM_PHOTO = "./images/madam.jpg";
 
-// Add your actual photo paths here.
-// You currently have 5 examples. Add the remaining 55.
 const photoPaths = [
 "./images/memories/memory-01.jpg",
 "./images/memories/memory-02.jpg",
@@ -68,7 +66,17 @@ const photoPaths = [
 "./images/memories/memory-48.jpg",
 "./images/memories/memory-49.jpg",
 "./images/memories/memory-50.jpg",
-"./images/memories/memory-51.jpg"
+"./images/memories/memory-51.jpg",
+"./images/memories/memory-52.jpg",
+"./images/memories/memory-53.jpg",
+"./images/memories/memory-54.jpg",
+"./images/memories/memory-55.jpg",
+"./images/memories/memory-56.jpg",
+"./images/memories/memory-57.jpg",
+"./images/memories/memory-58.jpg",
+"./images/memories/memory-59.jpg",
+"./images/memories/memory-60.jpg",
+"./images/memories/memory-61.jpg"
 ];
 
 const videoPaths = [
@@ -832,9 +840,8 @@ function resizeCrystalCanvas() {
         2
     );
 
-    const bounds = canvas.getBoundingClientRect();
-    canvasWidth = bounds.width;
-    canvasHeight = bounds.height;
+    canvasWidth = canvas.clientWidth;
+    canvasHeight = canvas.clientHeight;
 
     canvas.width = Math.floor(canvasWidth * dpr);
     canvas.height = Math.floor(canvasHeight * dpr);

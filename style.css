@@ -1007,6 +1007,21 @@ main {
         top: max(4px, env(safe-area-inset-top));
         right: max(12px, env(safe-area-inset-right));
     }
+
+    .replay-btn {
+        width: auto;
+    }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+    .crystal-page {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        width: 100dvh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
 }
 
 @media (max-width: 380px) {

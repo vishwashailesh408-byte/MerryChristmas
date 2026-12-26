@@ -5,9 +5,9 @@ HOW TO RUN
 2. Open the extracted folder in VS Code.
 3. Put Madam Jii's portrait at: images/madam.jpg
 4. Add your photos in memories/images using these exact names:
-   photo-01.jpg, photo-02.jpg, ... photo-60.jpg
+   photo-01.jpg, photo-02.jpg, ... photo-61.jpg
 5. Add your videos in memories/videos using:
-   video-01.mp4, video-02.mp4, ... video-10.mp4
+   video-01.mp4, video-02.mp4, ... video-11.mp4
 6. Install/use the VS Code Live Server extension.
 7. Right-click index.html > Open with Live Server.
 
@@ -20,7 +20,7 @@ PAGE FLOW
 6 Choose Two Gifts
 7 2027 Promise
 8 Memories Introduction
-9 2026 Memories (60 photo slots + 10 video slots)
+9 2026 Memories (61 photos + 11 videos)
 10 Final Surprise (portrait rendered as animated crystal-like particles)
 
 IMPORTANT IMAGE CHECK
