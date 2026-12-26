@@ -21,7 +21,8 @@ PAGE FLOW
 7 2027 Promise
 8 Memories Introduction
 9 2026 Memories (61 photos + 11 videos)
-10 Final Surprise (portrait rendered as animated crystal-like particles)
+10 Final Surprise
+11 Final photo (clear portrait with a single message at the bottom)
 
 IMPORTANT IMAGE CHECK
 After starting Live Server, open this URL in your browser:
@@ -32,7 +33,6 @@ const MADAM_PHOTO = "./images/madam.jpg";
 
 The photo gallery shows numbered placeholders until you add the matching photo files.
 Use JPG photos and MP4 videos for the simplest compatibility.
-The crystal effect is a canvas particle portrait with sparkle and gentle perspective movement; it is not a 3D face scan.
 
-FINAL SURPRISE UPDATE
-On the final page, tap "Tap here, my love" to reveal the animated I LOVE YOU heart message with a crystal-like heart burst.
+FINAL SURPRISE
+The final page displays Madam Jii's portrait clearly with one message at the bottom.
